@@ -195,6 +195,16 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
         throw e
     }
 
+  def clickLinkByPartialText(linkText: String): Unit =
+    try {
+      click(By.partialLinkText(linkText))
+      logger.info(s"Successfully clicked the link with partial text: $linkText")
+    } catch {
+      case e: Exception =>
+        logger.info(s"Failed to click the link with partial text: $linkText. Error: ${e.getMessage}")
+        throw e
+    }
+
   def clickLinkByXpath(xpath: String): Unit =
     try {
       click(By.xpath(xpath))
