@@ -34,7 +34,7 @@ object UploadedFiles extends BasePage {
 
   def clickRemoveLink(itemText: String): this.type = {
     val xpath =
-      s"""//table//tbody//th[normalize-space(.)="invoice.pdf"]/following-sibling::td//a[contains(text(),"Remove")]"""
+      s"""//table//tbody//th[normalize-space(.)="$itemText"]/following-sibling::td//a[contains(text(),"Remove")]"""
 
     clickLinkByXpath(xpath)
     this
