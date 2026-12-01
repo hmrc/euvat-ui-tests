@@ -26,7 +26,7 @@ import uk.gov.hmrc.ui.pages.purchase.*
 import uk.gov.hmrc.ui.tags.WIP
 import uk.gov.hmrc.ui.utils.*
 
-class WelshFormatValidationSpec
+class WelshLengthValidationSpec
   extends AnyFeatureSpec
     with BaseSpec
     with GivenWhenThen
@@ -58,7 +58,7 @@ class WelshFormatValidationSpec
     assert(failures.isEmpty, s"Welsh translation issues found. See report: $reportPath")
   }
 
-  Feature("Validate Welsh content - Incorrect format") {
+  Feature("Validate Welsh content - Incorrect length") {
 
     Scenario("01 - Validate Welsh content", WIP) {
       Given("I login as an organisation")
@@ -70,33 +70,21 @@ class WelshFormatValidationSpec
       MakeEuvatClaim.clickLinkByText("Claim details")
 
       EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
-      EUMemberState.clickLinkByPartialText("CYM")
-      EUMemberState.selectCountry("!£$%^&*()_")
-      //      WelshPageVerifier.verify("RA2.1", EUMemberState, Some("format_RA2.1_eu_member_state_welsh.png"))
-      EUMemberState.clickLinkByPartialText("ENG")
       EUMemberState.selectCountry("Estonia")
 
       Language.verifyPageTitle(Language.pageTitle)
       Language.selectLanguage("Estonian")
 
       RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
-      RefundPeriod.clickLinkByPartialText("CYM")
-      RefundPeriod.submitRefundPeriodUsingDynamicValidYear("x", "x")
-      WelshPageVerifier.verify(
-        "RA2.2",
-        RefundPeriod,
-        Some("format_RA2.2_refund_period_welsh.png")
-      )
-      RefundPeriod.clickLinkByPartialText("ENG")
       RefundPeriod.submitRefundPeriodUsingDynamicValidYear("01", "03")
 
       ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
       ContactDetails.clickLinkByPartialText("CYM")
-      ContactDetails.submitContactDetails("!£$%^&*()_", "!£$%^&*()_")
+      ContactDetails.submitContactDetails("12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012@test.com", "123456789012345678901")
       WelshPageVerifier.verify(
         "RA2.3",
         ContactDetails,
-        Some("format_RA2.3_contact_details_welsh.png")
+        Some("length_RA2.3_contact_details_welsh.png")
       )
       ContactDetails.clickLinkByPartialText("ENG")
       ContactDetails.submitContactDetails("Test@test.com", "9876543210")
@@ -106,8 +94,8 @@ class WelshFormatValidationSpec
 
       SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
       SecondBusinessActivity.clickLinkByPartialText("CYM")
-      SecondBusinessActivity.enterSecondBusinessActivityCode("!£$%^&*()_")
-      //      WelshPageVerifier.verify("RA2.5", SecondBusinessActivity, Some("format_RA2.5_second_business_activity_welsh.png"))
+      SecondBusinessActivity.enterSecondBusinessActivityCode("12345")
+      //      WelshPageVerifier.verify("RA2.5", SecondBusinessActivity, Some("length_RA2.5_second_business_activity_welsh.png"))
       SecondBusinessActivity.clickLinkByPartialText("ENG")
       SecondBusinessActivity.enterSecondBusinessActivityCode("4711")
 
@@ -116,8 +104,8 @@ class WelshFormatValidationSpec
 
       ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
       ThirdBusinessActivity.clickLinkByPartialText("CYM")
-      ThirdBusinessActivity.enterThirdBusinessActivityCode("!£$%^&*()_")
-      //      WelshPageVerifier.verify("RA2.6", ThirdBusinessActivity, Some("format_RA2.6_third_business_activity_welsh.png"))
+      ThirdBusinessActivity.enterThirdBusinessActivityCode("12345")
+      //      WelshPageVerifier.verify("RA2.6", ThirdBusinessActivity, Some("length_RA2.6_third_business_activity_welsh.png"))
       ThirdBusinessActivity.clickLinkByPartialText("ENG")
       ThirdBusinessActivity.enterThirdBusinessActivityCode("2534")
 
@@ -149,51 +137,57 @@ class WelshFormatValidationSpec
 
       InvoiceNumber.verifyPageTitle(InvoiceNumber.pageTitle)
       InvoiceNumber.clickLinkByPartialText("CYM")
-      InvoiceNumber.submitInvoiceNumber("!£$%^&*()_")
-      //      WelshPageVerifier.verify("RA2.6", InvoiceNumber, Some("format_RA2.6_invoice_number_welsh.png"))
+      InvoiceNumber.submitInvoiceNumber("12345678901234567890123456789012345678901")
+      //      WelshPageVerifier.verify("RA2.6", InvoiceNumber, Some("length_RA2.6_invoice_number_welsh.png"))
       InvoiceNumber.clickLinkByPartialText("ENG")
-      InvoiceNumber.submitInvoiceNumber("DUP")
+      InvoiceNumber.submitInvoiceNumber("1234567890")
 
       InvoiceDate.verifyPageTitle(InvoiceDate.pageTitle)
-      InvoiceDate.clickLinkByPartialText("CYM")
-      InvoiceDate.submitInvoiceDate("x", "x", "x")
-      //      WelshPageVerifier.verify("RA2.7", InvoiceDate, Some("format_RA2.7_invoice_date_welsh.png"))
-      InvoiceDate.clickLinkByPartialText("ENG")
       InvoiceDate.submitInvoiceDate("08", "12", "2025")
 
+
       SupplierName.verifyPageTitle(SupplierName.pageTitle)
+      SupplierName.clickLinkByPartialText("CYM")
+      SupplierName.submitSupplierName("123456789012345678901234567890123456")
+      //      WelshPageVerifier.verify("RA2.8", SupplierName, Some("length_RA2.8_supplier_name_welsh.png"))
+      SupplierName.clickLinkByPartialText("ENG")
       SupplierName.submitSupplierName("Test Supplier Name")
+
       SupplierAddress.verifyPageTitle(SupplierAddress.pageTitle)
+      SupplierAddress.clickLinkByPartialText("CYM")
+      SupplierAddress.submitSupplierAddress("123456789012345678901234567890123456", "123456789012345678901234567890123456", "123456789012345678901234567890123456")
+      //      WelshPageVerifier.verify("RA2.9", SupplierAddress, Some("length_RA2.9_supplier_address_welsh.png"))
+      SupplierAddress.clickLinkByPartialText("ENG")
       SupplierAddress.submitSupplierAddress("Test address one", "Test address two", "Test address three")
 
       VATRegistrationNumber.verifyPageTitle(VATRegistrationNumber.pageTitle)
       VATRegistrationNumber.clickLinkByPartialText("CYM")
-      VATRegistrationNumber.submitVATRegistrationNumber("!£$%^&*()_")
-      //      WelshPageVerifier.verify("RA2.10", VATRegistrationNumber, Some("format_RA2.10_vat_registration_number_welsh.png"))
+      VATRegistrationNumber.submitVATRegistrationNumber("EE00000000013")
+      //      WelshPageVerifier.verify("RA2.10", VATRegistrationNumber, Some("length_RA2.10_vat_registration_number_welsh.png"))
       VATRegistrationNumber.clickLinkByPartialText("ENG")
-      VATRegistrationNumber.submitVATRegistrationNumber("EE0000000112")
+      VATRegistrationNumber.submitVATRegistrationNumber("EE0000000012")
 
       Currency.verifyPageTitle(Currency.pageTitle)
       Currency.selectCurrencyType("Euro")
 
       TotalPurchaseAmount.verifyPageTitle(TotalPurchaseAmount.pageTitle)
       TotalPurchaseAmount.clickLinkByPartialText("CYM")
-      TotalPurchaseAmount.submitTotalPurchaseAmount("!£$%^&*()_")
-      //      WelshPageVerifier.verify("RA3.2", TotalPurchaseAmount, Some("format_RA3.2_total_purchase_amount_welsh.png"))
+      TotalPurchaseAmount.submitTotalPurchaseAmount("9999999999.99")
+      //      WelshPageVerifier.verify("RA3.2", TotalPurchaseAmount, Some("length_RA3.2_total_purchase_amount_welsh.png"))
       TotalPurchaseAmount.clickLinkByPartialText("ENG")
       TotalPurchaseAmount.submitTotalPurchaseAmount("1000.01")
 
       TotalVatPaid.verifyPageTitle(TotalVatPaid.pageTitle)
       TotalVatPaid.clickLinkByPartialText("CYM")
-      TotalVatPaid.submitTotalVatPaid("!£$%^&*()_")
-      //      WelshPageVerifier.verify("RA3.3", TotalVatPaid, Some("format_RA3.3_total_vat_paid_welsh.png"))
+      TotalVatPaid.submitTotalVatPaid("9999999999.99")
+      //      WelshPageVerifier.verify("RA3.3", TotalVatPaid, Some("length_RA3.3_total_vat_paid_welsh.png"))
       TotalVatPaid.clickLinkByPartialText("ENG")
       TotalVatPaid.submitTotalVatPaid("200.01")
 
       TotalVatClaim.verifyPageTitle(TotalVatClaim.pageTitle)
       TotalVatClaim.clickLinkByPartialText("CYM")
-      TotalVatClaim.submitTotalVatClaim("!£$%^&*()_")
-      //      WelshPageVerifier.verify("RA3.4", TotalVatClaim, Some("format_RA3.4_total_vat_claim_welsh.png"))
+      TotalVatClaim.submitTotalVatClaim("9999999999.99")
+      //      WelshPageVerifier.verify("RA3.4", TotalVatClaim, Some("length_RA3.4_total_vat_claim_welsh.png"))
       TotalVatClaim.clickLinkByPartialText("ENG")
       TotalVatClaim.submitTotalVatClaim("100.01")
 
@@ -201,7 +195,7 @@ class WelshFormatValidationSpec
       clickSignOut(Driver.instance)
     }
 
-    Scenario("02 - Validate Welsh content for Germany - Incorrect format") {
+    Scenario("02 - Validate Welsh content for Germany - Incorrect length") {
       Given("I login as an organisation")
       AuthorityWizard.login("Organisation", "999900001")
       ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
@@ -226,12 +220,54 @@ class WelshFormatValidationSpec
       CheckYourClaimDetails.saveAndContinue()
       MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
 
-      And("I add import details")
+      And("I add purchase details")
       MakeEuvatClaim.clickLinkByText("Purchases and imports")
       BeforeYouStart.verifyPageTitle(BeforeYouStart.pageTitle)
       BeforeYouStart.continue()
       AddPurchaseImport.verifyPageTitle(AddPurchaseImport.pageTitle)
-      AddPurchaseImport.selectPurchaseOrImport("Import")
+      AddPurchaseImport.selectPurchaseOrImport("Purchase")
+      PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
+      PurchaseType.selectPurchaseType("Other")
+      PurchaseSubcodeOther.verifyPageTitle(PurchaseSubcodeOther.pageTitle)
+      PurchaseSubcodeOther.selectSubcategoryOther("None of these - give more details")
+
+      InvoiceItemDescription.verifyPageTitle(InvoiceItemDescription.pageTitle)
+      InvoiceItemDescription.clickLinkByPartialText("CYM")
+      InvoiceItemDescription.submitItemDescription("1234561234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890")
+      //      WelshPageVerifier.verify("RA3.3", InvoiceItemDescription, Some("length_RA3.3_invoice_item_description_welsh.png"))
+      InvoiceItemDescription.clickLinkByPartialText("ENG")
+      InvoiceItemDescription.submitItemDescription("Invoice Item Description")
+
+      InvoiceType.verifyPageTitle(InvoiceType.pageTitle)
+      InvoiceType.selectInvoiceType("Simplified invoice")
+
+      InvoiceNumber.verifyPageTitle(InvoiceNumber.pageTitle)
+      InvoiceNumber.clickLinkByPartialText("CYM")
+      InvoiceNumber.submitInvoiceNumber("123456789012345678901")
+      //      WelshPageVerifier.verify("RA2.6", InvoiceNumber, Some("length_RA2.6_invoice_number_welsh.png"))
+      InvoiceNumber.clickLinkByPartialText("ENG")
+      InvoiceNumber.submitInvoiceNumber("1234567890")
+
+      InvoiceDate.verifyPageTitle(InvoiceDate.pageTitle)
+      InvoiceDate.submitInvoiceDate("08", "12", "2025")
+      SupplierName.verifyPageTitle(SupplierName.pageTitle)
+      SupplierName.submitSupplierName("Test Supplier Name")
+      SupplierAddress.verifyPageTitle(SupplierAddress.pageTitle)
+      SupplierAddress.submitSupplierAddress("Test address one", "Test address two", "Test address three")
+
+      SupplierTaxNumbers.verifyPageTitle(SupplierTaxNumbers.pageTitle)
+      SupplierTaxNumbers.selectTaxNumber("Tax ID Number")
+
+      SupplierTaxIDNumber.verifyPageTitle(SupplierTaxIDNumber.pageTitle)
+      SupplierTaxIDNumber.clickLinkByPartialText("CYM")
+      SupplierTaxIDNumber.submitSupplierTaxID("1234567890123456789012345678901")
+      WelshPageVerifier.verify(
+        "RA8.1.2",
+        SupplierTaxIDNumber,
+        Some("length_RA8.1.2_supplier_tax_id_number_welsh.png")
+      )
+      SupplierTaxIDNumber.clickLinkByPartialText("ENG")
+      SupplierTaxIDNumber.submitSupplierTaxID("TID1234567890")
 
       clickSignOut(Driver.instance)
     }

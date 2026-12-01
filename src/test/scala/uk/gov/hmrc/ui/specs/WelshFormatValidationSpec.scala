@@ -152,7 +152,7 @@ class WelshFormatValidationSpec
       InvoiceNumber.submitInvoiceNumber("!£$%^&*()_")
       //      WelshPageVerifier.verify("RA2.6", InvoiceNumber, Some("format_RA2.6_invoice_number_welsh.png"))
       InvoiceNumber.clickLinkByPartialText("ENG")
-      InvoiceNumber.submitInvoiceNumber("DUP")
+      InvoiceNumber.submitInvoiceNumber("1234567890")
 
       InvoiceDate.verifyPageTitle(InvoiceDate.pageTitle)
       InvoiceDate.clickLinkByPartialText("CYM")
