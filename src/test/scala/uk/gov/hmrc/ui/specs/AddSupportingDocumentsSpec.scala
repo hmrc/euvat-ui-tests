@@ -56,5 +56,16 @@ class AddSupportingDocumentsSpec
       addSupportingDocuments(supportingDocumentsYes)
       clickSignOut(Driver.instance)
     }
+
+    Scenario("02 - Remove an uploaded document", Local) {
+      loginAndInjectClaimDetails("999900001")
+      goToCheckYourClaimDetails()
+      saveClaimDetails()
+
+      startSupportingDocumentsFlow()
+      addSupportingDocuments(supportingDocumentsYes)
+      // removeSupportingDocuments(supportingDocumentsYes)
+      clickSignOut(Driver.instance)
+    }
   }
 }

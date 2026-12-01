@@ -52,14 +52,18 @@ trait SupportingDocumentsFlows extends FlowLogging {
 //      UploadFile.continue()
 //      YourFile.verifyPageTitle(YourFile.pageTitle)
 //      YourFile.continueAfterFileUploaded()
-//      UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
-//      UploadedFiles.clickRemoveLink("invoice.pdf")
-//      DeleteSupportingDocuments.verifyPageTitle(DeleteSupportingDocuments.pageTitle)
-//      DeleteSupportingDocuments.continueAsYes()
-//      MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     } else {
       AnySupportingDocuments.continueAsNo()
       MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     }
   }
+
+  // def removeSupportingDocuments(data: SupportingDocumentsData): Unit = {
+  // logStep("I remove an uploaded supporting document")
+  // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
+  // UploadedFiles.clickRemoveLink("invoice.pdf")
+  // DeleteSupportingDocuments.verifyPageTitle(DeleteSupportingDocuments.pageTitle)
+  // DeleteSupportingDocuments.continueAsYes()
+  // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
+  // }
 }
