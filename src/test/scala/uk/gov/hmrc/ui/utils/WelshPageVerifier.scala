@@ -17,8 +17,9 @@
 package uk.gov.hmrc.ui.utils
 
 import org.openqa.selenium.By
-import org.scalatest.matchers.should.Matchers._
 import uk.gov.hmrc.ui.pages.BasePage
+
+import scala.util.control.NonFatal
 
 object WelshPageVerifier {
 
@@ -31,61 +32,165 @@ object WelshPageVerifier {
   def verify(sheetName: String, page: BasePage): Unit = {
     val data = WelshExcelReader.readSheet(sheetName)
 
-    require(
-      data.pageTitle.nonEmpty || data.pageHeading.nonEmpty || data.messages.nonEmpty,
-      s"No Welsh content found in Excel for sheet: $sheetName"
-    )
-
-    if (data.pageTitle.nonEmpty) {
-      val actualTitle = normalize(stripErrorPrefix(page.getPageTitle))
-      println(s"[CHECK] Title | expected='${normalize(data.pageTitle)}' | actual='$actualTitle'")
-      actualTitle shouldBe normalize(data.pageTitle)
-      println(s"[PASS] Title matched for sheet: $sheetName")
-    } else {
-      println(s"[INFO] No page title found in Excel for sheet: $sheetName")
+    if (data.pageTitle.isEmpty && data.pageHeading.isEmpty && data.messages.isEmpty) {
+      WelshVerificationReport.add(
+        WelshVerificationResult(
+          sheetName = sheetName,
+          key = s"$sheetName.__sheet__",
+          expected = "",
+          actual = "",
+          status = "MISSING",
+          notes = s"No Welsh content found in Excel for sheet: $sheetName"
+        )
+      )
+      println(s"[WARN] No Welsh content found in Excel for sheet: $sheetName")
+      return
     }
 
-    if (data.pageHeading.nonEmpty) {
-      val actualHeading = normalize(page.waitForVisibilityOfElement(By.cssSelector("h1")).getText)
-      require(actualHeading.nonEmpty, s"Rendered page heading is empty for sheet: $sheetName")
-      println(s"[CHECK] Heading | expected='${normalize(data.pageHeading)}' | actual='$actualHeading'")
-      actualHeading shouldBe normalize(data.pageHeading)
-      println(s"[PASS] Heading matched for sheet: $sheetName")
-    } else {
-      println(s"[INFO] No page heading found in Excel for sheet: $sheetName")
-    }
+    verifyPageTitle(sheetName, page, data.pageTitle)
+    verifyPageHeading(sheetName, page, data.pageHeading)
 
-    require(data.messages.nonEmpty, s"No Welsh message rows to verify for sheet: $sheetName")
+    if (data.messages.isEmpty) {
+      WelshVerificationReport.add(
+        WelshVerificationResult(
+          sheetName = sheetName,
+          key = s"$sheetName.__messages__",
+          expected = "",
+          actual = "",
+          status = "MISSING",
+          notes = s"No Welsh message rows found in Excel for sheet: $sheetName"
+        )
+      )
+      println(s"[WARN] No Welsh message rows found in Excel for sheet: $sheetName")
+      return
+    }
 
     data.messages.foreach { msg =>
-      require(
-        msg.expectedWelsh.nonEmpty,
-        s"Expected Welsh content is empty in Excel for key=${msg.key}, sheet=$sheetName"
-      )
-
       if (!msg.key.contains(".error.")) {
-        val actual = normalize(textFor(msg.key, page))
-        require(
-          actual.nonEmpty,
-          s"Rendered Welsh content is empty on page for key=${msg.key}, sheet=$sheetName"
-        )
+        val expected = normalize(msg.expectedWelsh)
 
-        println(
-          s"[CHECK] key=${msg.key} | expected='${normalize(msg.expectedWelsh)}' | actual='$actual'"
-        )
+        if (expected.isEmpty) {
+          WelshVerificationReport.add(
+            WelshVerificationResult(
+              sheetName = sheetName,
+              key = msg.key,
+              expected = "",
+              actual = "",
+              status = "MISSING",
+              notes = s"Expected Welsh content is empty in Excel for key=${msg.key}, sheet=$sheetName"
+            )
+          )
+          println(s"[WARN] Expected Welsh content is empty for key=${msg.key}, sheet=$sheetName")
+        } else {
+          val actual = safeNormalizeTextFor(msg.key, page)
 
-        withClue(s"Sheet=$sheetName key=${msg.key}: ") {
-          actual shouldBe normalize(msg.expectedWelsh)
+          val (status, notes) =
+            if (actual.startsWith("[ERROR]")) {
+              ("MISSING", actual)
+            } else if (actual.isEmpty) {
+              ("MISSING", s"Rendered Welsh content is empty on page for key=${msg.key}, sheet=$sheetName")
+            } else if (actual == expected) {
+              ("PASS", "")
+            } else {
+              ("FAIL", "Translation mismatch")
+            }
+
+          WelshVerificationReport.add(
+            WelshVerificationResult(
+              sheetName = sheetName,
+              key = msg.key,
+              expected = expected,
+              actual = actual,
+              status = status,
+              notes = notes
+            )
+          )
+
+          println(s"[$status] key=${msg.key} | expected='$expected' | actual='$actual' | notes='$notes'")
         }
-
-        println(s"[PASS] key=${msg.key} matched for sheet: $sheetName")
       } else {
         println(s"[INFO] Skipping error key during standard verification: ${msg.key}")
       }
     }
 
-    println(s"[PASS] Welsh verification completed successfully for sheet: $sheetName")
+    println(s"[INFO] Welsh verification completed for sheet: $sheetName")
   }
+
+  private def verifyPageTitle(sheetName: String, page: BasePage, expectedTitle: String): Unit =
+    if (expectedTitle.nonEmpty) {
+      val expected = normalize(expectedTitle)
+      val actual   =
+        safeNormalize(() => stripErrorPrefix(page.getPageTitle))
+
+      val (status, notes) =
+        if (actual.startsWith("[ERROR]")) {
+          ("MISSING", actual)
+        } else if (actual == expected) {
+          ("PASS", "")
+        } else {
+          ("FAIL", "Page title mismatch")
+        }
+
+      WelshVerificationReport.add(
+        WelshVerificationResult(
+          sheetName = sheetName,
+          key = s"$sheetName.title",
+          expected = expected,
+          actual = actual,
+          status = status,
+          notes = notes
+        )
+      )
+
+      println(s"[$status] Title | expected='$expected' | actual='$actual' | notes='$notes'")
+    } else {
+      println(s"[INFO] No page title found in Excel for sheet: $sheetName")
+    }
+
+  private def verifyPageHeading(sheetName: String, page: BasePage, expectedHeading: String): Unit =
+    if (expectedHeading.nonEmpty) {
+      val expected = normalize(expectedHeading)
+      val actual   =
+        safeNormalize(() => page.waitForVisibilityOfElement(By.cssSelector("h1")).getText)
+
+      val (status, notes) =
+        if (actual.startsWith("[ERROR]")) {
+          ("MISSING", actual)
+        } else if (actual.isEmpty) {
+          ("MISSING", s"Rendered page heading is empty for sheet: $sheetName")
+        } else if (actual == expected) {
+          ("PASS", "")
+        } else {
+          ("FAIL", "Page heading mismatch")
+        }
+
+      WelshVerificationReport.add(
+        WelshVerificationResult(
+          sheetName = sheetName,
+          key = s"$sheetName.heading",
+          expected = expected,
+          actual = actual,
+          status = status,
+          notes = notes
+        )
+      )
+
+      println(s"[$status] Heading | expected='$expected' | actual='$actual' | notes='$notes'")
+    } else {
+      println(s"[INFO] No page heading found in Excel for sheet: $sheetName")
+    }
+
+  private def safeNormalize(getValue: () => String): String =
+    try normalize(getValue())
+    catch {
+      case NonFatal(e) => s"[ERROR] ${e.getClass.getSimpleName}: ${Option(e.getMessage).getOrElse("No message")}"
+    }
+
+  private def safeNormalizeTextFor(key: String, page: BasePage): String =
+    try normalize(textFor(key, page))
+    catch {
+      case NonFatal(e) => s"[ERROR] ${e.getClass.getSimpleName}: ${Option(e.getMessage).getOrElse("No message")}"
+    }
 
   private def textFor(key: String, page: BasePage): String = key match {
     case "ite.back" | "site.back" =>

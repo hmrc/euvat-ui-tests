@@ -24,7 +24,7 @@ import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.pages.purchase.*
 import uk.gov.hmrc.ui.tags.WIP
-import uk.gov.hmrc.ui.utils.{DatabaseHelper, MongoHelper, WelshPageVerifier}
+import uk.gov.hmrc.ui.utils.*
 
 class WelshLanguageValidationSpec
     extends AnyFeatureSpec
@@ -44,6 +44,20 @@ class WelshLanguageValidationSpec
     cleanupDatabaseIfNotStub()
   }
 
+  override def beforeAll(): Unit = {
+    super.beforeAll()
+    WelshVerificationReport.clear()
+  }
+
+  override def afterAll(): Unit = {
+    val results    = WelshVerificationReport.all
+    val reportPath = WelshVerificationExcelWriter.write(results)
+    println(s"[INFO] Welsh verification report written to: $reportPath")
+    super.afterAll()
+    val failures   = results.filter(_.status != "PASS")
+    assert(failures.isEmpty, s"Welsh translation issues found. See report: $reportPath")
+  }
+
   Feature("Validate Welsh content - New claim") {
 
     Scenario("01 - Validate Welsh content", WIP) {
@@ -52,7 +66,7 @@ class WelshLanguageValidationSpec
       ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
       ClaimAnEUVATRefund.clickLinkByPartialText("CYM")
 
-//      WelshPageVerifier.verify("AA1.0", ClaimAnEUVATRefund)
+      WelshPageVerifier.verify("AA1.0", ClaimAnEUVATRefund)
       ClaimAnEUVATRefund.clickLinkByPartialText("ENG")
 
       When("I start new EUVAT claim")
@@ -74,8 +88,7 @@ class WelshLanguageValidationSpec
       EUMemberState.selectCountry("Estonia")
 
       Language.verifyPageTitle(Language.pageTitle)
-//      Language.clickLinkByPartialText("CYM")
-      Language.clickLinkByText("CYM")
+      Language.clickLinkByPartialText("CYM")
       Language.continue()
       WelshPageVerifier.verify("RA3.0", Language)
       Language.clickLinkByPartialText("ENG")
