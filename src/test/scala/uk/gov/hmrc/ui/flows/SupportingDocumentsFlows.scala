@@ -48,17 +48,18 @@ trait SupportingDocumentsFlows extends FlowLogging {
 //      UploadedFiles.clickUploadFileCTA()
 //      UploadFile.verifyPageTitle(UploadFile.pageTitle)
 //      logStep("User selects a file to upload")
-//      UploadFile.selectFile("filesForUpload/Test1MbPDF.pdf")
+//      UploadFile.selectFile("filesForUpload/invoice.pdf")
 //      UploadFile.continue()
 //      YourFile.verifyPageTitle(YourFile.pageTitle)
 //      YourFile.continueAfterFileUploaded()
 //      UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
-//      UploadedFiles.continue()
+//      UploadedFiles.clickRemoveLink("invoice.pdf")
+//      DeleteSupportingDocuments.verifyPageTitle(DeleteSupportingDocuments.pageTitle)
+//      DeleteSupportingDocuments.continueAsYes()
 //      MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     } else {
       AnySupportingDocuments.continueAsNo()
       MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     }
   }
-
 }
