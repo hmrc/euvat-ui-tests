@@ -19,13 +19,14 @@ package uk.gov.hmrc.ui.utils
 import scala.collection.mutable.ListBuffer
 
 final case class WelshVerificationResult(
-  sheetName: String,
-  key: String,
-  expected: String,
-  actual: String,
-  status: String,
-  notes: String
-)
+                                          sheetName: String,
+                                          key: String,
+                                          expected: String,
+                                          actual: String,
+                                          status: String,
+                                          notes: String,
+                                          screenshotPath: String = ""
+                                        )
 
 object WelshVerificationReport {
 

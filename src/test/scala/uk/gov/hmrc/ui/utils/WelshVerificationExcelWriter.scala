@@ -24,10 +24,10 @@ import java.nio.file.{Files, Path, Paths}
 object WelshVerificationExcelWriter {
 
   def write(
-    results: List[WelshVerificationResult],
-    fileName: String = "welsh-verification-report.xlsx",
-    outputDir: String = "target/test-reports"
-  ): Path = {
+             results: List[WelshVerificationResult],
+             fileName: String = "welsh-verification-report.xlsx",
+             outputDir: String = "target/test-reports"
+           ): Path = {
     val workbook = new XSSFWorkbook()
     val sheet    = workbook.createSheet("Welsh Report")
 
@@ -38,6 +38,7 @@ object WelshVerificationExcelWriter {
     header.createCell(3).setCellValue("Actual")
     header.createCell(4).setCellValue("Status")
     header.createCell(5).setCellValue("Notes")
+    header.createCell(6).setCellValue("Screenshot Path")
 
     results.zipWithIndex.foreach { case (result, index) =>
       val row = sheet.createRow(index + 1)
@@ -47,9 +48,10 @@ object WelshVerificationExcelWriter {
       row.createCell(3).setCellValue(result.actual)
       row.createCell(4).setCellValue(result.status)
       row.createCell(5).setCellValue(result.notes)
+      row.createCell(6).setCellValue(result.screenshotPath)
     }
 
-    (0 to 5).foreach(sheet.autoSizeColumn)
+    (0 to 6).foreach(sheet.autoSizeColumn)
 
     val dir = Paths.get(outputDir)
     Files.createDirectories(dir)

@@ -58,7 +58,7 @@ class WelshLanguageValidationSpec
     assert(failures.isEmpty, s"Welsh translation issues found. See report: $reportPath")
   }
 
-  Feature("Validate Welsh content - New claim") {
+  Feature("Validate Welsh content - Required content") {
 
     Scenario("01 - Validate Welsh content", WIP) {
       Given("I login as an organisation")
@@ -299,7 +299,7 @@ class WelshLanguageValidationSpec
       clickSignOut(Driver.instance)
     }
 
-    Scenario("02 - Validate Welsh content for Germany") {
+    Scenario("02 - Validate Welsh content for Germany - Required content") {
       Given("I login as an organisation")
       AuthorityWizard.login("Organisation", "999900001")
       ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
