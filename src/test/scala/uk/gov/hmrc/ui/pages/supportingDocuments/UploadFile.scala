@@ -14,14 +14,22 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.ui.pages.supportingdocuments
+package uk.gov.hmrc.ui.pages.supportingDocuments
 
+import org.openqa.selenium.By
 import uk.gov.hmrc.ui.pages.BasePage
+import java.nio.file.Paths
 
-object BeforeYouStartSupportingDocuments extends BasePage {
+object UploadFile extends BasePage {
 
-  override def pageUrl: String = "supporting-documents/before-you-start"
+  override def pageUrl: String = "supporting-documents/upload-file"
 
-  override def pageTitle: String = "Before you start - EU VAT - GOV.UK"
+  override def pageTitle: String = "Upload file - EU VAT - GOV.UK"
+
+  def selectFile(uploadFilename: String): Unit = {
+    val fileUploadFieldLocator = driver.findElement(By.id("file-input"))
+    val inputFilePath          = Paths.get("src/test/resources/" + uploadFilename).toAbsolutePath.toString
+    fileUploadFieldLocator.sendKeys(inputFilePath)
+  }
 
 }

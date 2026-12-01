@@ -14,24 +14,19 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.ui.pages.supportingdocuments
+package uk.gov.hmrc.ui.flows
 
-import uk.gov.hmrc.ui.pages.BasePage
+import uk.gov.hmrc.ui.pages.submitClaim.*
+import uk.gov.hmrc.ui.pages.claim.MakeEuvatClaim
+import uk.gov.hmrc.ui.utils.*
 
-object AnySupportingDocuments extends BasePage {
+trait SubmissionFlows extends FlowLogging {
 
-  override def pageUrl: String = "supporting-documents/any-documents"
-
-  override def pageTitle: String = "Do you have any supporting documents to upload? - EU VAT - GOV.UK"
-
-  def continueAsYes(): Unit = {
-    radioButton(Locators.rdoYes)
-    continue()
-  }
-
-  def continueAsNo(): Unit = {
-    radioButton(Locators.rdoNo)
-    continue()
+  def startSubmissionFlow(): Unit = {
+    logStep("I start a submission")
+    MakeEuvatClaim.clickLinkByText("Submit claim")
+    Declaration.verifyPageTitle(Declaration.pageTitle)
+    Declaration.continue()
   }
 
 }

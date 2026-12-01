@@ -14,30 +14,24 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.ui.pages.supportingdocuments
+package uk.gov.hmrc.ui.pages.supportingDocuments
 
-import org.openqa.selenium.By
 import uk.gov.hmrc.ui.pages.BasePage
 
-object UploadedFiles extends BasePage {
+object AnySupportingDocuments extends BasePage {
 
-  override def pageUrl: String = "supporting-documents/uploaded-files"
+  override def pageUrl: String = "supporting-documents/any-documents"
 
-  override def pageTitle: String = "Your uploaded files - EU VAT - GOV.UK"
+  override def pageTitle: String = "Do you have any supporting documents to upload? - EU VAT - GOV.UK"
 
-  val uploadAFileCTA: By = By.cssSelector(".govuk-button--secondary")
-
-  def clickUploadFileCTA(): this.type = {
-    clickBy(uploadAFileCTA)
-    this
+  def continueAsYes(): Unit = {
+    radioButton(Locators.rdoYes)
+    continue()
   }
 
-  def clickRemoveLink(itemText: String): this.type = {
-    val xpath =
-      s"""//table//tbody//th[normalize-space(.)="$itemText"]/following-sibling::td//a[text() = “Remove”]"""
-
-    clickLinkByXpath(xpath)
-    this
+  def continueAsNo(): Unit = {
+    radioButton(Locators.rdoNo)
+    continue()
   }
 
 }

@@ -16,8 +16,8 @@ STUB_REPORT_LOG="$(mktemp)"
 DB_REPORT_LOG="$(mktemp)"
 
 cleanup() {
-  echo "Resetting backend to stub..."
-  "$TOGGLE_SCRIPT" stub || true
+  echo "Restoring original backend config..."
+  "$TOGGLE_SCRIPT" restore || true
   rm -f "$STUB_TEST_LOG" "$DB_TEST_LOG" "$STUB_REPORT_LOG" "$DB_REPORT_LOG"
 }
 
