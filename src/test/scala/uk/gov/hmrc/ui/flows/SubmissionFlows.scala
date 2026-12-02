@@ -27,6 +27,7 @@ trait SubmissionFlows extends FlowLogging {
     MakeEuvatClaim.clickLinkByText("Submit claim")
     Declaration.verifyPageTitle(Declaration.pageTitle)
     Declaration.continue()
+    // Submission.verifyPageTitle(Submission.pageTitle)
   }
 
 }
