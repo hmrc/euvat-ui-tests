@@ -58,12 +58,13 @@ trait SupportingDocumentsFlows extends FlowLogging {
     }
   }
 
-  // def removeSupportingDocuments(data: SupportingDocumentsData): Unit = {
-  // logStep("I remove an uploaded supporting document")
-  // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
-  // UploadedFiles.clickRemoveLink("invoice.pdf")
-  // DeleteSupportingDocuments.verifyPageTitle(DeleteSupportingDocuments.pageTitle)
-  // DeleteSupportingDocuments.continueAsYes()
-  // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
-  // }
+  // def removeSupportingDocuments(): Unit = {
+    // logStep("I remove an uploaded supporting document")
+    // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
+    // UploadedFiles.clickRemoveLink("invoice.pdf")
+    // DeleteSupportingDocuments.verifyPageTitle(DeleteSupportingDocuments.pageTitle)
+    // DeleteSupportingDocuments.continueAsYes()
+    // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
+    //UploadedFiles.continue()
+  //}
 }
