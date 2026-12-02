@@ -26,7 +26,7 @@ import uk.gov.hmrc.ui.tags.*
 import uk.gov.hmrc.ui.utils.{DatabaseHelper, MongoHelper}
 
 class CreateE2ERefundSpec
-  extends AnyFeatureSpec
+    extends AnyFeatureSpec
     with BaseSpec
     with GivenWhenThen
     with ShouldVerb
@@ -87,7 +87,7 @@ class CreateE2ERefundSpec
 
       startSupportingDocumentsFlow()
       addSupportingDocuments(supportingDocumentsYes)
-      //removeSupportingDocuments()
+      // removeSupportingDocuments()
 
       //      startSubmissionFlow() // To be enabled after Supporting Documents is complete
       clickSignOut(Driver.instance)

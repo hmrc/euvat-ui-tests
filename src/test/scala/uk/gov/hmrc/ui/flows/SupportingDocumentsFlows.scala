@@ -65,6 +65,6 @@ trait SupportingDocumentsFlows extends FlowLogging {
   // DeleteSupportingDocuments.verifyPageTitle(DeleteSupportingDocuments.pageTitle)
   // DeleteSupportingDocuments.continueAsYes()
   // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
-  //UploadedFiles.continue()
-  //}
+  // UploadedFiles.continue()
+  // }
 }
