@@ -54,6 +54,7 @@ class AddSupportingDocumentsSpec
 
       startSupportingDocumentsFlow()
       addSupportingDocuments(supportingDocumentsYes)
+      // removeSupportingDocuments
       clickSignOut(Driver.instance)
     }
   }
