@@ -27,7 +27,7 @@ import uk.gov.hmrc.ui.tags.WIP
 import uk.gov.hmrc.ui.utils.*
 
 class WelshFormatValidationSpec
-  extends AnyFeatureSpec
+    extends AnyFeatureSpec
     with BaseSpec
     with GivenWhenThen
     with ShouldVerb

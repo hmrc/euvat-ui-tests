@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.ui.utils
 
-import org.openqa.selenium.{By, NoSuchElementException, WebElement}
+import org.openqa.selenium.{By, NoSuchElementException}
 import uk.gov.hmrc.ui.pages.BasePage
 
 import scala.jdk.CollectionConverters.*
@@ -74,7 +74,8 @@ object WelshPageVerifier {
 
         val (status, notes) =
           if (actual.startsWith("[ERROR]")) ("MISSING", actual)
-          else if (actual.isEmpty) ("MISSING", s"Rendered Welsh content is empty on page for key=${msg.key}, sheet=$sheetName")
+          else if (actual.isEmpty)
+            ("MISSING", s"Rendered Welsh content is empty on page for key=${msg.key}, sheet=$sheetName")
           else if (actual == expected) ("PASS", "")
           else ("FAIL", "Translation mismatch")
 
@@ -92,11 +93,11 @@ object WelshPageVerifier {
   }
 
   private def verifyPageTitle(
-                               sheetName: String,
-                               page: BasePage,
-                               expectedTitle: String,
-                               screenshotPath: String
-                             ): Unit =
+    sheetName: String,
+    page: BasePage,
+    expectedTitle: String,
+    screenshotPath: String
+  ): Unit =
     if (expectedTitle.nonEmpty) {
       val expected = normalize(expectedTitle)
       val actual   = safeNormalize(() => stripErrorPrefix(page.getPageTitle))
@@ -110,11 +111,11 @@ object WelshPageVerifier {
     }
 
   private def verifyPageHeading(
-                                 sheetName: String,
-                                 page: BasePage,
-                                 expectedHeading: String,
-                                 screenshotPath: String
-                               ): Unit =
+    sheetName: String,
+    page: BasePage,
+    expectedHeading: String,
+    screenshotPath: String
+  ): Unit =
     if (expectedHeading.nonEmpty) {
       val expected = normalize(expectedHeading)
       val actual   = safeNormalize(() => page.waitForVisibilityOfElement(By.cssSelector("h1")).getText)
@@ -129,14 +130,14 @@ object WelshPageVerifier {
     }
 
   private def addResult(
-                         sheetName: String,
-                         key: String,
-                         expected: String,
-                         actual: String,
-                         status: String,
-                         notes: String,
-                         screenshotPath: String
-                       ): Unit = {
+    sheetName: String,
+    key: String,
+    expected: String,
+    actual: String,
+    status: String,
+    notes: String,
+    screenshotPath: String
+  ): Unit = {
     WelshVerificationReport.add(
       WelshVerificationResult(
         sheetName = sheetName,
@@ -186,22 +187,28 @@ object WelshPageVerifier {
       page.waitForVisibilityOfElement(By.cssSelector(".govuk-button")).getText
 
     case "site.yes" =>
-      page.waitForVisibilityOfElement(
-        By.xpath("//*[normalize-space()='Iawn' or normalize-space()='Yes']")
-      ).getText
+      page
+        .waitForVisibilityOfElement(
+          By.xpath("//*[normalize-space()='Iawn' or normalize-space()='Yes']")
+        )
+        .getText
 
     case "site.no" =>
-      page.waitForVisibilityOfElement(
-        By.xpath("//*[normalize-space()='Na' or normalize-space()='No']")
-      ).getText
+      page
+        .waitForVisibilityOfElement(
+          By.xpath("//*[normalize-space()='Na' or normalize-space()='No']")
+        )
+        .getText
 
     case "refundingCurrency.euro" =>
       page.waitForVisibilityOfElement(By.cssSelector("label[for='value']")).getText
 
     case "refundingCurrency.estonianKroon" =>
-      page.waitForVisibilityOfElement(
-        By.cssSelector("label[for='value_1'], label[for='value-2']")
-      ).getText
+      page
+        .waitForVisibilityOfElement(
+          By.cssSelector("label[for='value_1'], label[for='value-2']")
+        )
+        .getText
 
     case k if k.contains(".error.summary.title") =>
       page.waitForVisibilityOfElement(By.cssSelector(".govuk-error-summary__title")).getText
@@ -217,9 +224,15 @@ object WelshPageVerifier {
   }
 
   private def errorSummaryTextForIndexedKey(key: String, page: BasePage): String = {
-    val summaryItems = page.driver.findElements(
-      By.cssSelector(".govuk-error-summary__list a, .govuk-error-summary__list li")
-    ).asScala.toList.map(_.getText).map(normalize).filter(_.nonEmpty)
+    val summaryItems = page.driver
+      .findElements(
+        By.cssSelector(".govuk-error-summary__list a, .govuk-error-summary__list li")
+      )
+      .asScala
+      .toList
+      .map(_.getText)
+      .map(normalize)
+      .filter(_.nonEmpty)
 
     val index = trailingNumber(key).getOrElse(1) - 1
 
@@ -257,9 +270,9 @@ object WelshPageVerifier {
   private def findFieldSpecificError(fieldId: String, page: BasePage): Option[String] = {
     val selectors = Seq(
       s"#${cssEscape(fieldId)}-error",
-      s"[id='${fieldId}-error']",
-      s"[data-for='${fieldId}'] .govuk-error-message",
-      s".govuk-form-group--error [id='${fieldId}-error']"
+      s"[id='$fieldId-error']",
+      s"[data-for='$fieldId'] .govuk-error-message",
+      s".govuk-form-group--error [id='$fieldId-error']"
     )
 
     selectors.view.flatMap { selector =>
@@ -282,7 +295,10 @@ object WelshPageVerifier {
   private def findAnyMatchingErrorByFieldIdToken(fieldId: String, page: BasePage): Option[String] = {
     val tokens = relatedFieldTokens(fieldId)
 
-    val allErrors = page.driver.findElements(By.cssSelector(".govuk-error-message")).asScala.toList
+    val allErrors = page.driver
+      .findElements(By.cssSelector(".govuk-error-message"))
+      .asScala
+      .toList
       .map(e => Option(e.getAttribute("id")).getOrElse("") -> normalize(e.getText))
 
     allErrors.collectFirst {
@@ -298,7 +314,10 @@ object WelshPageVerifier {
     ).distinct.filter(_.nonEmpty)
 
   private def findVisibleText(page: BasePage, by: By): Option[String] =
-    page.driver.findElements(by).asScala.toList
+    page.driver
+      .findElements(by)
+      .asScala
+      .toList
       .find(_.isDisplayed)
       .map(_.getText)
       .map(normalize)

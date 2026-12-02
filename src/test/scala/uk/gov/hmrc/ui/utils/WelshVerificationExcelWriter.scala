@@ -24,10 +24,10 @@ import java.nio.file.{Files, Path, Paths}
 object WelshVerificationExcelWriter {
 
   def write(
-             results: List[WelshVerificationResult],
-             fileName: String = "welsh-verification-report.xlsx",
-             outputDir: String = "target/test-reports"
-           ): Path = {
+    results: List[WelshVerificationResult],
+    fileName: String = "welsh-verification-report.xlsx",
+    outputDir: String = "target/test-reports"
+  ): Path = {
     val workbook = new XSSFWorkbook()
     val sheet    = workbook.createSheet("Welsh Report")
 

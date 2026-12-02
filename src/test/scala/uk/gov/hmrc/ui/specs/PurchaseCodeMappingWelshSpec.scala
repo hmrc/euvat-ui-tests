@@ -1,19 +1,3 @@
-/*
- * Copyright 2026 HM Revenue & Customs
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package uk.gov.hmrc.ui.specs
 
 import org.apache.poi.ss.usermodel.{CellStyle, FillPatternType, IndexedColors}
@@ -24,13 +8,13 @@ import org.scalatest.{BeforeAndAfterAll, BeforeAndAfterEach, GivenWhenThen}
 import uk.gov.hmrc.selenium.webdriver.{Browser, ScreenshotOnFailure}
 import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.pages.purchase.*
-import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund, GenericRadioPage}
-import uk.gov.hmrc.ui.utils.{CodeMappingFlowRouter, CountryCodeMappingWelshReader, MappingRow, MongoHelper}
+import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund}
+import uk.gov.hmrc.ui.utils.*
 
 import java.io.{File, FileOutputStream}
 import scala.collection.mutable.ListBuffer
 
-final case class WelshMappingFailure(
+final case class WelshPurchaseMappingFailure(
   countryCode: String,
   countryName: String,
   code: String,
@@ -51,24 +35,29 @@ class PurchaseCodeMappingWelshSpec
     with BeforeAndAfterAll
     with Browser
     with MongoHelper
-    with ScreenshotOnFailure {
+    with ScreenshotOnFailure
+    with LanguageToggleHelper {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
     dropMongoCollections()
   }
 
-  private val NoneLabel = "None"
+  override def afterEach(): Unit = {
+    try switchToEnglishIfNeeded()
+    catch { case _: Throwable => () }
+    super.afterEach()
+  }
 
-  private val rows     = CountryCodeMappingWelshReader.loadFromResource()
-  private val failures = ListBuffer.empty[MappingFailure]
+  private val NoneLabel = "None"
+  private val rows      = CountryCodeMappingWelshReader.loadFromResource()
+  private val failures  = ListBuffer.empty[WelshPurchaseMappingFailure]
 
   private def writeXlsxReport(): Unit = {
     val dir = new File("target")
     if (!dir.exists()) dir.mkdirs()
 
-    val file = new File(dir, "vat-label-mapping-failures.xlsx")
-
+    val file     = new File(dir, "purchase-code-mapping-welsh-failures.xlsx")
     val workbook = new XSSFWorkbook()
     try {
       val sheet = workbook.createSheet("Failures")
@@ -107,7 +96,6 @@ class PurchaseCodeMappingWelshSpec
 
       failures.zipWithIndex.foreach { case (f, idx) =>
         val row = sheet.createRow(idx + 1)
-
         row.createCell(0).setCellValue(f.countryCode)
         row.createCell(1).setCellValue(f.countryName)
         row.createCell(2).setCellValue(f.code)
@@ -142,10 +130,7 @@ class PurchaseCodeMappingWelshSpec
     rows.filter(r => r.countryCode == countryCode && r.code == code)
 
   private def expectedSubCodeLabels(countryCode: String, code: String): Seq[String] =
-    topLevelRows(countryCode, code)
-      .flatMap(_.subCodeLabel)
-      .filter(_.nonEmpty)
-      .distinct
+    topLevelRows(countryCode, code).flatMap(_.subCodeLabel).filter(_.nonEmpty).distinct
 
   private def expectedSubCategoryLabels(countryCode: String, code: String, subCode: String): Seq[String] =
     rows
@@ -154,16 +139,9 @@ class PurchaseCodeMappingWelshSpec
       .filter(_.nonEmpty)
       .distinct
 
-  /** Logs in, starts a claim, selects the EU member state, waits for the immediate post-country page to settle, then
-    * jumps directly to the purchase entry page for the Purchase journey.
-    *
-    * This is an optimisation for mapping tests so they do not need to complete the full claim journey before reaching
-    * PurchaseType.
-    */
   private def navigateToPurchaseType(countryName: String): Unit = {
     AuthorityWizard.login("Organisation", "999900001")
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-
     ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
 
@@ -172,12 +150,17 @@ class PurchaseCodeMappingWelshSpec
     EUMemberState.selectCountry(countryName)
 
     countryName match {
-      case "Croatia" | "Czech Republic" => RefundPeriod.waitForPage()
-      case _                            => Language.waitForPage()
+      case "Croatia" | "Czech Republic" =>
+        RefundPeriod.waitForPage()
+        switchToWelshIfNeeded()
+      case _                            =>
+        Language.waitForPage()
+        switchToWelshIfNeeded()
     }
 
     val purchaseTypeUrl =
-      s"http://localhost:18501/file-eu-vat/${CodeMappingFlowRouter.entryPageSlug(CodeMappingFlowRouter.PurchaseFlow)}"
+      s"http://localhost:18501/file-eu-vat/${WelshCodeMappingFlowRouter.entryPageSlug(WelshCodeMappingFlowRouter.PurchaseFlow)}"
+
     PurchaseType.navigateToPage(purchaseTypeUrl)
     PurchaseType.waitForPage()
     PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
@@ -197,100 +180,17 @@ class PurchaseCodeMappingWelshSpec
     actualLabels: Seq[String],
     message: String
   ): Unit =
-    failures += MappingFailure(
-      countryCode = countryCode,
-      countryName = countryName,
-      code = code,
-      subCode = subCode,
-      expectedPage = expectedPage,
-      actualPage = actualPage,
-      expectedLabels = expectedLabels.sorted,
-      actualLabels = actualLabels.sorted,
-      message = message + possibleRoutingHint(actualLabels)
+    failures += WelshPurchaseMappingFailure(
+      countryCode,
+      countryName,
+      code,
+      subCode,
+      expectedPage,
+      actualPage,
+      expectedLabels.sorted,
+      actualLabels.sorted,
+      message + possibleRoutingHint(actualLabels)
     )
-
-  private def verifyTopLevelLabels(
-    countryCode: String,
-    countryName: String,
-    code: String,
-    page: GenericRadioPage,
-    expectedLabels: Seq[String]
-  ): Unit = {
-    page.waitForPage()
-    page.assertCurrentPage()
-    val actualLabels = page.availableLabels()
-
-    withClue(
-      s"""
-         |Sub-code label mismatch
-         |country=$countryCode
-         |countryName=$countryName
-         |code=$code
-         |expected=${expectedLabels.sorted.mkString("[", ", ", "]")}
-         |actual=${actualLabels.sorted.mkString("[", ", ", "]")}
-         |${possibleRoutingHint(actualLabels)}
-         |""".stripMargin
-    ) {
-      page.assertLabelsContain(expectedLabels)
-    }
-  }
-
-  private def verifySubCategoryLabels(
-    countryCode: String,
-    countryName: String,
-    code: String,
-    subCode: String,
-    subCodeLabel: String,
-    page: GenericRadioPage,
-    expectedLabels: Seq[String]
-  ): Unit = {
-    page.waitForPage()
-    page.assertCurrentPage()
-    val actualLabels = page.availableLabels()
-
-    withClue(
-      s"""
-         |Sub-category label mismatch
-         |country=$countryCode
-         |countryName=$countryName
-         |code=$code
-         |subCode=$subCode
-         |subCodeLabel=$subCodeLabel
-         |expected=${expectedLabels.sorted.mkString("[", ", ", "]")}
-         |actual=${actualLabels.sorted.mkString("[", ", ", "]")}
-         |expectedPage=${page.pageTitle}
-         |actualPage=${page.getPageTitle}
-         |${possibleRoutingHint(actualLabels)}
-         |""".stripMargin
-    ) {
-      page.assertLabelsContain(expectedLabels)
-    }
-  }
-
-  override def afterAll(): Unit =
-    try
-      if (failures.nonEmpty) {
-        println("\n================ VAT LABEL MAPPING FAILURE SUMMARY ================")
-        failures.foreach { f =>
-          println(
-            s"""
-               |countryCode=${f.countryCode}
-               |countryName=${f.countryName}
-               |code=${f.code}
-               |subCode=${f.subCode.getOrElse("-")}
-               |message=${f.message}
-               |expectedPage=${f.expectedPage}
-               |actualPage=${f.actualPage}
-               |expectedLabels=${f.expectedLabels.mkString("[", ", ", "]")}
-               |actualLabels=${f.actualLabels.mkString("[", ", ", "]")}
-               |----------------------------------------------------------------
-               |""".stripMargin
-          )
-        }
-        writeXlsxReport()
-      }
-    finally
-      super.afterAll()
 
   Feature("Purchase mapping labels from CountryCodeMappingWelsh.xlsx") {
 
@@ -299,35 +199,31 @@ class PurchaseCodeMappingWelshSpec
         val subLabels = expectedSubCodeLabels(countryCode, code)
 
         if (subLabels.nonEmpty) {
-          Scenario(s"Validate sub code labels for country=$countryCode code=$code") {
-            println(s"[DEBUG] Starting scenario: country=$countryCode countryName=$countryName code=$code subCode=-")
-
-            Given(s"I navigate to PurchaseType for $countryName")
+          Scenario(s"Validate purchase sub code labels for country=$countryCode code=$code") {
             navigateToPurchaseType(countryName)
+            PurchaseType.selectPurchaseType(WelshCodeMappingFlowRouter.purchaseTypeLabelFor(code))
 
-            When(s"I select purchase type code $code")
-            PurchaseType.selectPurchaseType(CodeMappingFlowRouter.purchaseTypeLabelFor(code))
+            val page = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.PurchaseFlow)
 
-            Then(s"I should see the expected sub code labels")
-            val page = CodeMappingFlowRouter.topLevelPageFor(code)
-
-            try
-              verifyTopLevelLabels(countryCode, countryName, code, page, subLabels)
-            catch {
+            try {
+              page.waitForPage()
+              page.assertCurrentPage()
+              page.assertLabelsContain(subLabels)
+            } catch {
               case e: Throwable =>
-                val actualLabels =
+                val actual =
                   try page.availableLabels()
                   catch { case _: Throwable => Seq.empty[String] }
                 recordFailure(
-                  countryCode = countryCode,
-                  countryName = countryName,
-                  code = code,
-                  subCode = None,
-                  expectedPage = page.pageTitle,
-                  actualPage = page.getPageTitle,
-                  expectedLabels = subLabels,
-                  actualLabels = actualLabels,
-                  message = e.getMessage
+                  countryCode,
+                  countryName,
+                  code,
+                  None,
+                  page.pageTitle,
+                  page.getPageTitle,
+                  subLabels,
+                  actual,
+                  e.getMessage
                 )
                 throw e
             }
@@ -337,10 +233,8 @@ class PurchaseCodeMappingWelshSpec
 
       val subCodeGroups = rows
         .filter(r =>
-          r.countryCode == countryCode &&
-            r.subCode.nonEmpty &&
-            r.subCodeLabel.nonEmpty &&
-            !r.subCode.contains(NoneLabel)
+          r.countryCode == countryCode && r.subCode.nonEmpty && r.subCodeLabel.nonEmpty && !r.subCode
+            .contains(NoneLabel)
         )
         .groupBy(r => (r.code, r.subCode.get))
 
@@ -348,58 +242,39 @@ class PurchaseCodeMappingWelshSpec
         val expectedLabels = expectedSubCategoryLabels(countryCode, code, subCode)
 
         if (expectedLabels.nonEmpty) {
-          Scenario(s"Validate sub category labels for country=$countryCode code=$code subCode=$subCode") {
-            println(
-              s"[DEBUG] Starting scenario: country=$countryCode countryName=$countryName code=$code subCode=$subCode"
-            )
-
-            Given(s"I navigate to PurchaseType for $countryName")
+          Scenario(s"Validate purchase sub category labels for country=$countryCode code=$code subCode=$subCode") {
             navigateToPurchaseType(countryName)
+            PurchaseType.selectPurchaseType(WelshCodeMappingFlowRouter.purchaseTypeLabelFor(code))
 
-            When(s"I select purchase type code $code")
-            PurchaseType.selectPurchaseType(CodeMappingFlowRouter.purchaseTypeLabelFor(code))
-
-            val topPage      = CodeMappingFlowRouter.topLevelPageFor(code)
+            val topPage      = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.PurchaseFlow)
             val subCodeLabel = groupedRows.head.subCodeLabel.get
 
-            withClue(
-              s"""
-                 |Top-level page mismatch before sub-code selection
-                 |country=$countryCode
-                 |countryName=$countryName
-                 |code=$code
-                 |subCode=$subCode
-                 |expectedPage=${topPage.pageTitle}
-                 |actualPage=${topPage.getPageTitle}
-                 |""".stripMargin
-            ) {
-              topPage.waitForPage()
-              topPage.assertCurrentPage()
-            }
-
-            And(s"I select sub code $subCodeLabel")
+            topPage.waitForPage()
+            topPage.assertCurrentPage()
             topPage.selectByVisibleLabel(subCodeLabel)
 
-            Then(s"I should see the expected sub category labels")
-            val subPage = CodeMappingFlowRouter.subCategoryPageFor(code, subCode)
+            val subPage =
+              WelshCodeMappingFlowRouter.subCategoryPageFor(code, subCode, WelshCodeMappingFlowRouter.PurchaseFlow)
 
-            try
-              verifySubCategoryLabels(countryCode, countryName, code, subCode, subCodeLabel, subPage, expectedLabels)
-            catch {
+            try {
+              subPage.waitForPage()
+              subPage.assertCurrentPage()
+              subPage.assertLabelsContain(expectedLabels)
+            } catch {
               case e: Throwable =>
-                val actualLabels =
+                val actual =
                   try subPage.availableLabels()
                   catch { case _: Throwable => Seq.empty[String] }
                 recordFailure(
-                  countryCode = countryCode,
-                  countryName = countryName,
-                  code = code,
-                  subCode = Some(subCode),
-                  expectedPage = subPage.pageTitle,
-                  actualPage = subPage.getPageTitle,
-                  expectedLabels = expectedLabels,
-                  actualLabels = actualLabels,
-                  message = e.getMessage
+                  countryCode,
+                  countryName,
+                  code,
+                  Some(subCode),
+                  subPage.pageTitle,
+                  subPage.getPageTitle,
+                  expectedLabels,
+                  actual,
+                  e.getMessage
                 )
                 throw e
             }
@@ -408,4 +283,9 @@ class PurchaseCodeMappingWelshSpec
       }
     }
   }
+
+  override def afterAll(): Unit =
+    try
+      if (failures.nonEmpty) writeXlsxReport()
+    finally super.afterAll()
 }

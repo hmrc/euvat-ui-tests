@@ -27,7 +27,7 @@ import uk.gov.hmrc.ui.tags.WIP
 import uk.gov.hmrc.ui.utils.*
 
 class WelshLengthValidationSpec
-  extends AnyFeatureSpec
+    extends AnyFeatureSpec
     with BaseSpec
     with GivenWhenThen
     with ShouldVerb
@@ -80,7 +80,10 @@ class WelshLengthValidationSpec
 
       ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
       ContactDetails.clickLinkByPartialText("CYM")
-      ContactDetails.submitContactDetails("12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012@test.com", "123456789012345678901")
+      ContactDetails.submitContactDetails(
+        "12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012@test.com",
+        "123456789012345678901"
+      )
       WelshPageVerifier.verify(
         "RA2.3",
         ContactDetails,
@@ -145,7 +148,6 @@ class WelshLengthValidationSpec
       InvoiceDate.verifyPageTitle(InvoiceDate.pageTitle)
       InvoiceDate.submitInvoiceDate("08", "12", "2025")
 
-
       SupplierName.verifyPageTitle(SupplierName.pageTitle)
       SupplierName.clickLinkByPartialText("CYM")
       SupplierName.submitSupplierName("123456789012345678901234567890123456")
@@ -155,7 +157,11 @@ class WelshLengthValidationSpec
 
       SupplierAddress.verifyPageTitle(SupplierAddress.pageTitle)
       SupplierAddress.clickLinkByPartialText("CYM")
-      SupplierAddress.submitSupplierAddress("123456789012345678901234567890123456", "123456789012345678901234567890123456", "123456789012345678901234567890123456")
+      SupplierAddress.submitSupplierAddress(
+        "123456789012345678901234567890123456",
+        "123456789012345678901234567890123456",
+        "123456789012345678901234567890123456"
+      )
       //      WelshPageVerifier.verify("RA2.9", SupplierAddress, Some("length_RA2.9_supplier_address_welsh.png"))
       SupplierAddress.clickLinkByPartialText("ENG")
       SupplierAddress.submitSupplierAddress("Test address one", "Test address two", "Test address three")
@@ -233,7 +239,9 @@ class WelshLengthValidationSpec
 
       InvoiceItemDescription.verifyPageTitle(InvoiceItemDescription.pageTitle)
       InvoiceItemDescription.clickLinkByPartialText("CYM")
-      InvoiceItemDescription.submitItemDescription("1234561234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890")
+      InvoiceItemDescription.submitItemDescription(
+        "1234561234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+      )
       //      WelshPageVerifier.verify("RA3.3", InvoiceItemDescription, Some("length_RA3.3_invoice_item_description_welsh.png"))
       InvoiceItemDescription.clickLinkByPartialText("ENG")
       InvoiceItemDescription.submitItemDescription("Invoice Item Description")

@@ -43,8 +43,8 @@ final case class WelshMappingRow(
   subCategoryLabel: Option[String]
 )
 
-/** Reads CountryCodeMappingWelsh.xlsx from the test resources and converts it into structured MappingRow objects that can be
-  * used by data-driven UI tests.
+/** Reads CountryCodeMappingWelsh.xlsx from the test resources and converts it into structured MappingRow objects that
+  * can be used by data-driven UI tests.
   *
   * Expected spreadsheet shape: 0 = Country 1 = Country Code 2 = Code 3 = Sub Codes 4 = Sub Category Codes
   */

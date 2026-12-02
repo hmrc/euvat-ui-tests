@@ -1,19 +1,3 @@
-/*
- * Copyright 2026 HM Revenue & Customs
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package uk.gov.hmrc.ui.specs
 
 import org.apache.poi.ss.usermodel.{CellStyle, FillPatternType, IndexedColors}
@@ -23,15 +7,14 @@ import org.scalatest.verbs.ShouldVerb
 import org.scalatest.{BeforeAndAfterAll, BeforeAndAfterEach, GivenWhenThen}
 import uk.gov.hmrc.selenium.webdriver.{Browser, ScreenshotOnFailure}
 import uk.gov.hmrc.ui.pages.claim.*
-import uk.gov.hmrc.ui.pages.imports.ImportType
-import uk.gov.hmrc.ui.pages.{ClaimAnEUVATRefund, GenericRadioPage}
-import uk.gov.hmrc.ui.utils.CodeMappingFlowRouter.ImportFlow
-import uk.gov.hmrc.ui.utils.{CodeMappingFlowRouter, CountryCodeMappingWelshReader, MappingRow, MongoHelper}
+import uk.gov.hmrc.ui.pages.imports.*
+import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund}
+import uk.gov.hmrc.ui.utils.*
 
 import java.io.{File, FileOutputStream}
 import scala.collection.mutable.ListBuffer
 
-final case class ImportMappingFailure(
+final case class WelshImportMappingFailure(
   countryCode: String,
   countryName: String,
   code: String,
@@ -43,7 +26,7 @@ final case class ImportMappingFailure(
   message: String
 )
 
-class ImportCodeMappingSpec
+class ImportCodeMappingWelshSpec
     extends AnyFeatureSpec
     with BaseSpec
     with GivenWhenThen
@@ -52,24 +35,29 @@ class ImportCodeMappingSpec
     with BeforeAndAfterAll
     with Browser
     with MongoHelper
-    with ScreenshotOnFailure {
+    with ScreenshotOnFailure
+    with LanguageToggleHelper {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
     dropMongoCollections()
   }
 
-  private val NoneLabel = "None"
+  override def afterEach(): Unit = {
+    try switchToEnglishIfNeeded()
+    catch { case _: Throwable => () }
+    super.afterEach()
+  }
 
-  private val rows     = CountryCodeMappingWelshReader.loadFromResource()
-  private val failures = ListBuffer.empty[ImportMappingFailure]
+  private val NoneLabel = "None"
+  private val rows      = CountryCodeMappingWelshReader.loadFromResource()
+  private val failures  = ListBuffer.empty[WelshImportMappingFailure]
 
   private def writeXlsxReport(): Unit = {
     val dir = new File("target")
     if (!dir.exists()) dir.mkdirs()
 
-    val file = new File(dir, "import-code-mapping-failures.xlsx")
-
+    val file     = new File(dir, "import-code-mapping-welsh-failures.xlsx")
     val workbook = new XSSFWorkbook()
     try {
       val sheet = workbook.createSheet("Failures")
@@ -108,7 +96,6 @@ class ImportCodeMappingSpec
 
       failures.zipWithIndex.foreach { case (f, idx) =>
         val row = sheet.createRow(idx + 1)
-
         row.createCell(0).setCellValue(f.countryCode)
         row.createCell(1).setCellValue(f.countryName)
         row.createCell(2).setCellValue(f.code)
@@ -129,10 +116,6 @@ class ImportCodeMappingSpec
         actualCell.setCellStyle(wrapStyle)
       }
 
-      sheet.createFreezePane(0, 1)
-      sheet.setAutoFilter(new org.apache.poi.ss.util.CellRangeAddress(0, 0, 0, headers.size - 1))
-      headers.indices.foreach(sheet.autoSizeColumn)
-
       val out = new FileOutputStream(file)
       try workbook.write(out)
       finally out.close()
@@ -143,10 +126,7 @@ class ImportCodeMappingSpec
     rows.filter(r => r.countryCode == countryCode && r.code == code)
 
   private def expectedSubCodeLabels(countryCode: String, code: String): Seq[String] =
-    topLevelRows(countryCode, code)
-      .flatMap(_.subCodeLabel)
-      .filter(_.nonEmpty)
-      .distinct
+    topLevelRows(countryCode, code).flatMap(_.subCodeLabel).filter(_.nonEmpty).distinct
 
   private def expectedSubCategoryLabels(countryCode: String, code: String, subCode: String): Seq[String] =
     rows
@@ -155,15 +135,9 @@ class ImportCodeMappingSpec
       .filter(_.nonEmpty)
       .distinct
 
-  /** Logs in, starts a claim, selects the EU member state, waits for the immediate post-country page to settle, then
-    * jumps directly to the import entry page for the Import journey.
-    *
-    * This is an optimisation for mapping tests so they do not need to complete the full claim journey before reaching
-    * ImportType.
-    */
   private def navigateToImportType(countryName: String): Unit = {
+    AuthorityWizard.login("Organisation", "999900001")
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-
     ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
 
@@ -172,33 +146,21 @@ class ImportCodeMappingSpec
     EUMemberState.selectCountry(countryName)
 
     countryName match {
-      case "Croatia" | "Czech Republic" => RefundPeriod.waitForPage()
-      case _                            => Language.waitForPage()
+      case "Croatia" | "Czech Republic" =>
+        RefundPeriod.waitForPage()
+        switchToWelshIfNeeded()
+      case _                            =>
+        Language.waitForPage()
+        switchToWelshIfNeeded()
     }
 
     val importTypeUrl =
-      s"http://localhost:18501/file-eu-vat/${CodeMappingFlowRouter.entryPageSlug(ImportFlow)}"
+      s"http://localhost:18501/file-eu-vat/${WelshCodeMappingFlowRouter.entryPageSlug(WelshCodeMappingFlowRouter.ImportFlow)}"
 
-    var attempts = 0
-    var loaded   = false
-
-    while (attempts < 3 && !loaded) {
-      ImportType.navigateToPage(importTypeUrl)
-      try {
-        ImportType.waitForPageTitle(ImportType.pageTitle)
-        loaded = true
-      } catch {
-        case _: Throwable =>
-          attempts += 1
-          ImportType.pause(1)
-      }
-    }
-
+    ImportType.navigateToPage(importTypeUrl)
+    ImportType.waitForPage()
     ImportType.verifyPageTitle(ImportType.pageTitle)
   }
-
-  private def possibleRoutingHint(actualLabels: Seq[String]): String =
-    if (actualLabels.isEmpty) "\nHint: possible page load/routing issue" else ""
 
   private def recordFailure(
     countryCode: String,
@@ -211,102 +173,19 @@ class ImportCodeMappingSpec
     actualLabels: Seq[String],
     message: String
   ): Unit =
-    failures += ImportMappingFailure(
-      countryCode = countryCode,
-      countryName = countryName,
-      code = code,
-      subCode = subCode,
-      expectedPage = expectedPage,
-      actualPage = actualPage,
-      expectedLabels = expectedLabels.sorted,
-      actualLabels = actualLabels.sorted,
-      message = message + possibleRoutingHint(actualLabels)
+    failures += WelshImportMappingFailure(
+      countryCode,
+      countryName,
+      code,
+      subCode,
+      expectedPage,
+      actualPage,
+      expectedLabels.sorted,
+      actualLabels.sorted,
+      message
     )
 
-  private def verifyTopLevelLabels(
-    countryCode: String,
-    countryName: String,
-    code: String,
-    page: GenericRadioPage,
-    expectedLabels: Seq[String]
-  ): Unit = {
-    page.waitForPage()
-    page.assertCurrentPage()
-    val actualLabels = page.availableLabels()
-
-    withClue(
-      s"""
-         |Top-level import label mismatch
-         |country=$countryCode
-         |countryName=$countryName
-         |code=$code
-         |expected=${expectedLabels.sorted.mkString("[", ", ", "]")}
-         |actual=${actualLabels.sorted.mkString("[", ", ", "]")}
-         |${possibleRoutingHint(actualLabels)}
-         |""".stripMargin
-    ) {
-      page.assertLabelsContain(expectedLabels)
-    }
-  }
-
-  private def verifySubCategoryLabels(
-    countryCode: String,
-    countryName: String,
-    code: String,
-    subCode: String,
-    subCodeLabel: String,
-    page: GenericRadioPage,
-    expectedLabels: Seq[String]
-  ): Unit = {
-    page.waitForPage()
-    page.assertCurrentPage()
-    val actualLabels = page.availableLabels()
-
-    withClue(
-      s"""
-         |Sub-category import label mismatch
-         |country=$countryCode
-         |countryName=$countryName
-         |code=$code
-         |subCode=$subCode
-         |subCodeLabel=$subCodeLabel
-         |expected=${expectedLabels.sorted.mkString("[", ", ", "]")}
-         |actual=${actualLabels.sorted.mkString("[", ", ", "]")}
-         |expectedPage=${page.pageTitle}
-         |actualPage=${page.getPageTitle}
-         |${possibleRoutingHint(actualLabels)}
-         |""".stripMargin
-    ) {
-      page.assertLabelsContain(expectedLabels)
-    }
-  }
-
-  override def afterAll(): Unit =
-    try
-      if (failures.nonEmpty) {
-        println("\n================ IMPORT CODE MAPPING FAILURE SUMMARY ================")
-        failures.foreach { f =>
-          println(
-            s"""
-               |countryCode=${f.countryCode}
-               |countryName=${f.countryName}
-               |code=${f.code}
-               |subCode=${f.subCode.getOrElse("-")}
-               |message=${f.message}
-               |expectedPage=${f.expectedPage}
-               |actualPage=${f.actualPage}
-               |expectedLabels=${f.expectedLabels.mkString("[", ", ", "]")}
-               |actualLabels=${f.actualLabels.mkString("[", ", ", "]")}
-               |----------------------------------------------------------------
-               |""".stripMargin
-          )
-        }
-        writeXlsxReport()
-      }
-    finally
-      super.afterAll()
-
-  Feature("Import mapping labels from CountryCodeMappingWelsh.xlsx") {
+  Feature("Import mapping labels from ImportCountryCodeMappingWelsh.xlsx") {
 
     rows.map(r => (r.countryCode, r.country)).distinct.foreach { case (countryCode, countryName) =>
       Seq("1", "3", "7", "9", "10").foreach { code =>
@@ -314,36 +193,30 @@ class ImportCodeMappingSpec
 
         if (subLabels.nonEmpty) {
           Scenario(s"Validate import sub code labels for country=$countryCode code=$code") {
-            println(
-              s"[DEBUG] Starting import scenario: country=$countryCode countryName=$countryName code=$code subCode=-"
-            )
-
-            Given(s"I navigate to ImportType for $countryName")
             navigateToImportType(countryName)
+            ImportType.selectImportType(WelshCodeMappingFlowRouter.purchaseTypeLabelFor(code))
 
-            When(s"I select import type code $code")
-            ImportType.selectImportType(CodeMappingFlowRouter.purchaseTypeLabelFor(code))
+            val page = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.ImportFlow)
 
-            Then(s"I should see the expected import sub code labels")
-            val page = CodeMappingFlowRouter.topLevelPageFor(code, ImportFlow)
-
-            try
-              verifyTopLevelLabels(countryCode, countryName, code, page, subLabels)
-            catch {
+            try {
+              page.waitForPage()
+              page.assertCurrentPage()
+              page.assertLabelsContain(subLabels)
+            } catch {
               case e: Throwable =>
-                val actualLabels =
+                val actual =
                   try page.availableLabels()
                   catch { case _: Throwable => Seq.empty[String] }
                 recordFailure(
-                  countryCode = countryCode,
-                  countryName = countryName,
-                  code = code,
-                  subCode = None,
-                  expectedPage = page.pageTitle,
-                  actualPage = page.getPageTitle,
-                  expectedLabels = subLabels,
-                  actualLabels = actualLabels,
-                  message = e.getMessage
+                  countryCode,
+                  countryName,
+                  code,
+                  None,
+                  page.pageTitle,
+                  page.getPageTitle,
+                  subLabels,
+                  actual,
+                  e.getMessage
                 )
                 throw e
             }
@@ -353,10 +226,8 @@ class ImportCodeMappingSpec
 
       val subCodeGroups = rows
         .filter(r =>
-          r.countryCode == countryCode &&
-            r.subCode.nonEmpty &&
-            r.subCodeLabel.nonEmpty &&
-            !r.subCode.contains(NoneLabel)
+          r.countryCode == countryCode && r.subCode.nonEmpty && r.subCodeLabel.nonEmpty && !r.subCode
+            .contains(NoneLabel)
         )
         .groupBy(r => (r.code, r.subCode.get))
 
@@ -365,57 +236,38 @@ class ImportCodeMappingSpec
 
         if (expectedLabels.nonEmpty) {
           Scenario(s"Validate import sub category labels for country=$countryCode code=$code subCode=$subCode") {
-            println(
-              s"[DEBUG] Starting import scenario: country=$countryCode countryName=$countryName code=$code subCode=$subCode"
-            )
-
-            Given(s"I navigate to ImportType for $countryName")
             navigateToImportType(countryName)
+            ImportType.selectImportType(WelshCodeMappingFlowRouter.purchaseTypeLabelFor(code))
 
-            When(s"I select import type code $code")
-            ImportType.selectImportType(CodeMappingFlowRouter.purchaseTypeLabelFor(code))
-
-            val topPage      = CodeMappingFlowRouter.topLevelPageFor(code, ImportFlow)
+            val topPage      = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.ImportFlow)
             val subCodeLabel = groupedRows.head.subCodeLabel.get
 
-            withClue(
-              s"""
-                 |Top-level import page mismatch before sub-code selection
-                 |country=$countryCode
-                 |countryName=$countryName
-                 |code=$code
-                 |subCode=$subCode
-                 |expectedPage=${topPage.pageTitle}
-                 |actualPage=${topPage.getPageTitle}
-                 |""".stripMargin
-            ) {
-              topPage.waitForPage()
-              topPage.assertCurrentPage()
-            }
-
-            And(s"I select sub code $subCodeLabel")
+            topPage.waitForPage()
+            topPage.assertCurrentPage()
             topPage.selectByVisibleLabel(subCodeLabel)
 
-            Then(s"I should see the expected import sub category labels")
-            val subPage = CodeMappingFlowRouter.subCategoryPageFor(code, subCode, ImportFlow)
+            val subPage =
+              WelshCodeMappingFlowRouter.subCategoryPageFor(code, subCode, WelshCodeMappingFlowRouter.ImportFlow)
 
-            try
-              verifySubCategoryLabels(countryCode, countryName, code, subCode, subCodeLabel, subPage, expectedLabels)
-            catch {
+            try {
+              subPage.waitForPage()
+              subPage.assertCurrentPage()
+              subPage.assertLabelsContain(expectedLabels)
+            } catch {
               case e: Throwable =>
-                val actualLabels =
+                val actual =
                   try subPage.availableLabels()
                   catch { case _: Throwable => Seq.empty[String] }
                 recordFailure(
-                  countryCode = countryCode,
-                  countryName = countryName,
-                  code = code,
-                  subCode = Some(subCode),
-                  expectedPage = subPage.pageTitle,
-                  actualPage = subPage.getPageTitle,
-                  expectedLabels = expectedLabels,
-                  actualLabels = actualLabels,
-                  message = e.getMessage
+                  countryCode,
+                  countryName,
+                  code,
+                  Some(subCode),
+                  subPage.pageTitle,
+                  subPage.getPageTitle,
+                  expectedLabels,
+                  actual,
+                  e.getMessage
                 )
                 throw e
             }
@@ -424,4 +276,9 @@ class ImportCodeMappingSpec
       }
     }
   }
+
+  override def afterAll(): Unit =
+    try
+      if (failures.nonEmpty) writeXlsxReport()
+    finally super.afterAll()
 }
