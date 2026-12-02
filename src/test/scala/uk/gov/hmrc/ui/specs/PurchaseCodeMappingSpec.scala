@@ -306,7 +306,7 @@ class PurchaseCodeMappingSpec
             navigateToPurchaseType(countryName)
 
             When(s"I select purchase type code $code")
-            PurchaseType.selectPurchaseType(CodeMappingFlowRouter.purchaseTypeLabelFor(code))
+            PurchaseType.selectPurchaseType(CodeMappingFlowRouter.topLevelCategoryLabelFor(code))
 
             Then(s"I should see the expected sub code labels")
             val page = CodeMappingFlowRouter.topLevelPageFor(code)
@@ -357,7 +357,7 @@ class PurchaseCodeMappingSpec
             navigateToPurchaseType(countryName)
 
             When(s"I select purchase type code $code")
-            PurchaseType.selectPurchaseType(CodeMappingFlowRouter.purchaseTypeLabelFor(code))
+            PurchaseType.selectPurchaseType(CodeMappingFlowRouter.topLevelCategoryLabelFor(code))
 
             val topPage      = CodeMappingFlowRouter.topLevelPageFor(code)
             val subCodeLabel = groupedRows.head.subCodeLabel.get

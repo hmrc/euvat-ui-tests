@@ -167,7 +167,7 @@ object CodeMappingFlowRouter {
 
   /** Maps the numeric code to the label displayed on the PurchaseType / ImportType page.
     */
-  def purchaseTypeLabelFor(code: String): String = code match {
+  def topLevelCategoryLabelFor(code: String): String = code match {
     case "1"  => "Fuel"
     case "3"  => "Transport costs"
     case "7"  => "Food, drink and restaurant services"

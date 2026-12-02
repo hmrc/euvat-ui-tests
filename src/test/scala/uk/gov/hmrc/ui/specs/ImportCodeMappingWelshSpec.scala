@@ -194,7 +194,7 @@ class ImportCodeMappingWelshSpec
         if (subLabels.nonEmpty) {
           Scenario(s"Validate import sub code labels for country=$countryCode code=$code") {
             navigateToImportType(countryName)
-            ImportType.selectImportType(WelshCodeMappingFlowRouter.purchaseTypeLabelFor(code))
+            ImportType.selectImportType(WelshCodeMappingFlowRouter.topLevelCategoryLabelFor(code))
 
             val page = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.ImportFlow)
 
@@ -237,7 +237,7 @@ class ImportCodeMappingWelshSpec
         if (expectedLabels.nonEmpty) {
           Scenario(s"Validate import sub category labels for country=$countryCode code=$code subCode=$subCode") {
             navigateToImportType(countryName)
-            ImportType.selectImportType(WelshCodeMappingFlowRouter.purchaseTypeLabelFor(code))
+            ImportType.selectImportType(WelshCodeMappingFlowRouter.topLevelCategoryLabelFor(code))
 
             val topPage      = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.ImportFlow)
             val subCodeLabel = groupedRows.head.subCodeLabel.get

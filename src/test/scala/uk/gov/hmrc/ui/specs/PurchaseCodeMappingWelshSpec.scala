@@ -201,7 +201,7 @@ class PurchaseCodeMappingWelshSpec
         if (subLabels.nonEmpty) {
           Scenario(s"Validate purchase sub code labels for country=$countryCode code=$code") {
             navigateToPurchaseType(countryName)
-            PurchaseType.selectPurchaseType(WelshCodeMappingFlowRouter.purchaseTypeLabelFor(code))
+            PurchaseType.selectPurchaseType(WelshCodeMappingFlowRouter.topLevelCategoryLabelFor(code))
 
             val page = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.PurchaseFlow)
 
@@ -244,7 +244,7 @@ class PurchaseCodeMappingWelshSpec
         if (expectedLabels.nonEmpty) {
           Scenario(s"Validate purchase sub category labels for country=$countryCode code=$code subCode=$subCode") {
             navigateToPurchaseType(countryName)
-            PurchaseType.selectPurchaseType(WelshCodeMappingFlowRouter.purchaseTypeLabelFor(code))
+            PurchaseType.selectPurchaseType(WelshCodeMappingFlowRouter.topLevelCategoryLabelFor(code))
 
             val topPage      = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.PurchaseFlow)
             val subCodeLabel = groupedRows.head.subCodeLabel.get

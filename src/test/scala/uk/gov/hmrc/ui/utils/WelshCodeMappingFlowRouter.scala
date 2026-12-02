@@ -142,7 +142,7 @@ object WelshCodeMappingFlowRouter {
       case x => throw new IllegalArgumentException(s"No subcategory page mapping for: $x")
     }
 
-  def purchaseTypeLabelFor(code: String): String = code match {
+  def topLevelCategoryLabelFor(code: String): String = code match {
     case "1"  => "Tanwydd"
     case "3"  => "Costau teithio"
     case "7"  => "Bwyd, diod a gwasanaethau bwytai"

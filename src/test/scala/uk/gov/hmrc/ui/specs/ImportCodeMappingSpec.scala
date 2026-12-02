@@ -322,7 +322,7 @@ class ImportCodeMappingSpec
             navigateToImportType(countryName)
 
             When(s"I select import type code $code")
-            ImportType.selectImportType(CodeMappingFlowRouter.purchaseTypeLabelFor(code))
+            ImportType.selectImportType(CodeMappingFlowRouter.topLevelCategoryLabelFor(code))
 
             Then(s"I should see the expected import sub code labels")
             val page = CodeMappingFlowRouter.topLevelPageFor(code, ImportFlow)
@@ -373,7 +373,7 @@ class ImportCodeMappingSpec
             navigateToImportType(countryName)
 
             When(s"I select import type code $code")
-            ImportType.selectImportType(CodeMappingFlowRouter.purchaseTypeLabelFor(code))
+            ImportType.selectImportType(CodeMappingFlowRouter.topLevelCategoryLabelFor(code))
 
             val topPage      = CodeMappingFlowRouter.topLevelPageFor(code, ImportFlow)
             val subCodeLabel = groupedRows.head.subCodeLabel.get
