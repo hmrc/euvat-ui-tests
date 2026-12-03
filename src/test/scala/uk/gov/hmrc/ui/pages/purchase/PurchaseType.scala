@@ -23,6 +23,7 @@ object PurchaseType extends BasePage {
   override def pageUrl: String = "purchase/category"
 
   override def pageTitle: String = "Purchase type - EU VAT - GOV.UK"
+//  override def pageTitleWelsh: String = "Math o bryniant - EU VAT - GOV.UK"
 
   val rdoFuel      = "#value_0"
   val rdoTransport = "#value_1"
@@ -32,12 +33,12 @@ object PurchaseType extends BasePage {
 
   def selectPurchaseType(radio: String): this.type = {
     val selector = radio match {
-      case "Fuel"                                    => rdoFuel
-      case "Transport costs"                         => rdoTransport
-      case "Food, drink and restaurant services"     => rdoFood
-      case "Luxuries, entertainment and hospitality" => rdoLuxuries
-      case "Other"                                   => rdoOther
-      case _                                         => throw new IllegalArgumentException(s"Invalid option: $radio")
+      case "Fuel" | "Tanwydd"                                                             => rdoFuel
+      case "Transport costs" | "Costau teithio"                                           => rdoTransport
+      case "Food, drink and restaurant services" | "Bwyd, diod a gwasanaethau bwytai"     => rdoFood
+      case "Luxuries, entertainment and hospitality" | "Moethau, adloniant a lletygarwch" => rdoLuxuries
+      case "Other" | "Arall"                                                              => rdoOther
+      case _                                                                              => throw new IllegalArgumentException(s"Invalid option: $radio")
     }
     radioButton(selector)
     continue()

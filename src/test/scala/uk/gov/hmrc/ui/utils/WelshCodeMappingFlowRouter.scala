@@ -39,8 +39,8 @@ object WelshCodeMappingFlowRouter {
     s"${flowType.pathSegment}/$page"
 
   private def otherTitle(flowType: FlowType): String = flowType match {
-    case PurchaseFlow => "Pa gategori arall sy’n disgrifio’r eitem ar eich anfoneb orau? - EU VAT - GOV.UK"
-    case ImportFlow   => "Pa gategori arall sy’n disgrifio’r eitem orau? - EU VAT - GOV.UK"
+    case PurchaseFlow => "Pa gategori arall sy’n disgrifio’r eitem ar eich anfoneb orau? - TAW yr UE - GOV.UK"
+    case ImportFlow   => "Pa gategori arall sy’n disgrifio’r eitem orau? - TAW yr UE - GOV.UK"
   }
 
   // Top-level sub-code pages
@@ -48,22 +48,22 @@ object WelshCodeMappingFlowRouter {
   private def fuelUsePage(flowType: FlowType) =
     new GenericRadioPage(
       slug(flowType, "fuel-use"),
-      "Ar gyfer beth mae’r tanwydd yn cael ei ddefnyddio? - EU VAT - GOV.UK"
+      "Ar gyfer beth mae’r tanwydd yn cael ei ddefnyddio? - TAW yr UE - GOV.UK"
     )
 
   private def transportCostPage(flowType: FlowType) =
-    new GenericRadioPage(slug(flowType, "transport-cost"), "Beth yw’r math o gost cludiant? - EU VAT - GOV.UK")
+    new GenericRadioPage(slug(flowType, "transport-cost"), "Beth yw’r math o gost cludiant? - TAW yr UE - GOV.UK")
 
   private def foodDrinkPage(flowType: FlowType) =
     new GenericRadioPage(
       slug(flowType, "food-drink-restaurant-cost"),
-      "Beth yw’r math o gost bwyd, diod neu fwyty? - EU VAT - GOV.UK"
+      "Beth yw’r math o gost bwyd, diod neu fwyty? - TAW yr UE - GOV.UK"
     )
 
   private def luxuriesPage(flowType: FlowType) =
     new GenericRadioPage(
       slug(flowType, "luxury-entertainment-hospitality-cost"),
-      "Beth yw’r math o gost moethusrwydd, adloniant neu letygarwch? - EU VAT - GOV.UK"
+      "Beth yw’r math o gost moethusrwydd, adloniant neu letygarwch? - TAW yr UE - GOV.UK"
     )
 
   private def otherPage(flowType: FlowType) =
@@ -75,42 +75,42 @@ object WelshCodeMappingFlowRouter {
   // Sub-category pages
 
   private def fuelTypePage(flowType: FlowType) =
-    new GenericRadioPage(slug(flowType, "fuel-type"), "Beth yw’r math o danwydd? - EU VAT - GOV.UK")
+    new GenericRadioPage(slug(flowType, "fuel-type"), "Beth yw’r math o danwydd? - TAW yr UE - GOV.UK")
 
   private def fuelTypeOrVehiclePage(flowType: FlowType) =
     new GenericRadioPage(
       slug(flowType, "fuel-type-or-vehicle"),
-      "Beth yw’r math o danwydd neu gerbyd? - EU VAT - GOV.UK"
+      "Beth yw’r math o danwydd neu gerbyd? - TAW yr UE - GOV.UK"
     )
 
   private def vehicleUsePage(flowType: FlowType) =
-    new GenericRadioPage(slug(flowType, "vehicle-use"), "Sut mae’r cerbyd yn cael ei ddefnyddio? - EU VAT - GOV.UK")
+    new GenericRadioPage(slug(flowType, "vehicle-use"), "Sut mae’r cerbyd yn cael ei ddefnyddio? - TAW yr UE - GOV.UK")
 
   private def whatTransportCostPage(flowType: FlowType) =
     new GenericRadioPage(
       slug(flowType, "what-transport-cost"),
-      "Pa opsiwn sy’n disgrifio’r gost cludiant hon orau? - EU VAT - GOV.UK"
+      "Pa opsiwn sy’n disgrifio’r gost cludiant hon orau? - TAW yr UE - GOV.UK"
     )
 
   private def whoFoodDrinkForPage(flowType: FlowType) =
-    new GenericRadioPage(slug(flowType, "who-food-drink-for"), "Ar gyfer pwy mae’r bwyd a’r diod? - EU VAT - GOV.UK")
+    new GenericRadioPage(slug(flowType, "who-food-drink-for"), "Ar gyfer pwy mae’r bwyd a’r diod? - TAW yr UE - GOV.UK")
 
   private def publicityPage(flowType: FlowType) =
     new GenericRadioPage(
       slug(flowType, "cost-for-publicity-purposes"),
-      "A yw’r gost hon at ddibenion cyhoeddusrwydd? - EU VAT - GOV.UK"
+      "A yw’r gost hon at ddibenion cyhoeddusrwydd? - TAW yr UE - GOV.UK"
     )
 
   private def propertyPurchaseTypePage(flowType: FlowType) =
     new GenericRadioPage(
       slug(flowType, "property-purchase-type"),
-      "Beth yw’r math o bryniant eiddo? - EU VAT - GOV.UK"
+      "Beth yw’r math o bryniant eiddo? - TAW yr UE - GOV.UK"
     )
 
   private def propertyCostTypePage(flowType: FlowType) =
     new GenericRadioPage(
       slug(flowType, "property-cost-type"),
-      "Beth yw’r math o gost eiddo? - EU VAT - GOV.UK"
+      "Beth yw’r math o gost eiddo? - TAW yr UE - GOV.UK"
     )
 
   def entryPageSlug(flowType: FlowType = PurchaseFlow): String =

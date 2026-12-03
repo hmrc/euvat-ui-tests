@@ -43,8 +43,8 @@ final case class WelshMappingRow(
   subCategoryLabel: Option[String]
 )
 
-/** Reads CountryCodeMappingWelsh.xlsx from the test resources and converts it into structured MappingRow objects that
-  * can be used by data-driven UI tests.
+/** Reads CountryCodeMappingWelsh.xlsx from the test resources and converts it into structured WelshMappingRow objects
+  * that can be used by data-driven UI tests.
   *
   * Expected spreadsheet shape: 0 = Country 1 = Country Code 2 = Code 3 = Sub Codes 4 = Sub Category Codes
   */
@@ -63,7 +63,7 @@ object CountryCodeMappingWelshReader {
     * @return
     *   all parsed mapping rows from Sheet1
     */
-  def loadFromResource(resourcePath: String = "/CountryCodeMappingWelsh.xlsx"): Seq[MappingRow] = {
+  def loadFromResource(resourcePath: String = "/CountryCodeMappingWelsh.xlsx"): Seq[WelshMappingRow] = {
     val is = Option(getClass.getResourceAsStream(resourcePath))
       .getOrElse(throw new IllegalArgumentException(s"Missing resource: $resourcePath"))
     load(is)
@@ -71,15 +71,15 @@ object CountryCodeMappingWelshReader {
 
   /** Loads the workbook from an InputStream and parses rows from Sheet1.
     *
-    * The header row is skipped and every remaining row is converted to an optional MappingRow. Invalid or incomplete
-    * rows are ignored.
+    * The header row is skipped and every remaining row is converted to an optional WelshMappingRow. Invalid or
+    * incomplete rows are ignored.
     *
     * @param inputStream
     *   Excel file input stream
     * @return
-    *   sequence of parsed MappingRow values
+    *   sequence of parsed WelshMappingRow values
     */
-  def load(inputStream: InputStream): Seq[MappingRow] = {
+  def load(inputStream: InputStream): Seq[WelshMappingRow] = {
     val wb = new XSSFWorkbook(inputStream)
     try {
       val sheet = wb.getSheet("Sheet1")
@@ -90,7 +90,7 @@ object CountryCodeMappingWelshReader {
     }
   }
 
-  /** Parses a single Excel row into a MappingRow.
+  /** Parses a single Excel row into a WelshMappingRow.
     *
     * A row is ignored if either:
     *   - country code is blank
@@ -101,9 +101,9 @@ object CountryCodeMappingWelshReader {
     * @param row
     *   Excel row
     * @return
-    *   Some(MappingRow) if valid, otherwise None
+    *   Some(WelshMappingRow) if valid, otherwise None
     */
-  private def parseRow(row: Row): Option[MappingRow] = {
+  private def parseRow(row: Row): Option[WelshMappingRow] = {
     val country     = cell(row, 0)
     val countryCode = cell(row, 1)
     val codeRaw     = cell(row, 2)
@@ -115,7 +115,7 @@ object CountryCodeMappingWelshReader {
       val (subCat, subCatLabel)   = splitOptional(cell(row, 4))
 
       Some(
-        MappingRow(
+        WelshMappingRow(
           country = country,
           countryCode = countryCode,
           code = code,

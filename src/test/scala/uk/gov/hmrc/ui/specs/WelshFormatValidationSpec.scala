@@ -23,7 +23,6 @@ import uk.gov.hmrc.selenium.webdriver.{Browser, Driver, ScreenshotOnFailure}
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.pages.purchase.*
-import uk.gov.hmrc.ui.tags.WIP
 import uk.gov.hmrc.ui.utils.*
 
 class WelshFormatValidationSpec
@@ -60,7 +59,7 @@ class WelshFormatValidationSpec
 
   Feature("Validate Welsh content - Incorrect format") {
 
-    Scenario("01 - Validate Welsh content", WIP) {
+    Scenario("01 - Validate Welsh content") {
       Given("I login as an organisation")
       AuthorityWizard.login("Organisation", "999900001")
       ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
@@ -106,7 +105,7 @@ class WelshFormatValidationSpec
 
       SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
       SecondBusinessActivity.clickLinkByPartialText("CYM")
-      SecondBusinessActivity.enterSecondBusinessActivityCode("!£$%^&*()_")
+      SecondBusinessActivity.enterSecondBusinessActivityCode("!£$%")
       //      WelshPageVerifier.verify("RA2.5", SecondBusinessActivity, Some("format_RA2.5_second_business_activity_welsh.png"))
       SecondBusinessActivity.clickLinkByPartialText("ENG")
       SecondBusinessActivity.enterSecondBusinessActivityCode("4711")
@@ -116,7 +115,7 @@ class WelshFormatValidationSpec
 
       ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
       ThirdBusinessActivity.clickLinkByPartialText("CYM")
-      ThirdBusinessActivity.enterThirdBusinessActivityCode("!£$%^&*()_")
+      ThirdBusinessActivity.enterThirdBusinessActivityCode("!£$%")
       //      WelshPageVerifier.verify("RA2.6", ThirdBusinessActivity, Some("format_RA2.6_third_business_activity_welsh.png"))
       ThirdBusinessActivity.clickLinkByPartialText("ENG")
       ThirdBusinessActivity.enterThirdBusinessActivityCode("2534")

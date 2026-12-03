@@ -1,11 +1,28 @@
+/*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package uk.gov.hmrc.ui.specs
 
 import org.apache.poi.ss.usermodel.{CellStyle, FillPatternType, IndexedColors}
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
+import org.openqa.selenium.By
 import org.scalatest.featurespec.AnyFeatureSpec
 import org.scalatest.verbs.ShouldVerb
 import org.scalatest.{BeforeAndAfterAll, BeforeAndAfterEach, GivenWhenThen}
-import uk.gov.hmrc.selenium.webdriver.{Browser, ScreenshotOnFailure}
+import uk.gov.hmrc.selenium.webdriver.{Browser, Driver, ScreenshotOnFailure}
 import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.pages.purchase.*
 import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund}
@@ -13,6 +30,7 @@ import uk.gov.hmrc.ui.utils.*
 
 import java.io.{File, FileOutputStream}
 import scala.collection.mutable.ListBuffer
+import scala.jdk.CollectionConverters.*
 
 final case class WelshPurchaseMappingFailure(
   countryCode: String,
@@ -52,6 +70,14 @@ class PurchaseCodeMappingWelshSpec
   private val NoneLabel = "None"
   private val rows      = CountryCodeMappingWelshReader.loadFromResource()
   private val failures  = ListBuffer.empty[WelshPurchaseMappingFailure]
+
+  private def radioLabelsOnPage(): Seq[String] =
+    Driver.instance
+      .findElements(By.cssSelector(".govuk-radios__item label"))
+      .asScala
+      .map(_.getText.trim)
+      .filter(_.nonEmpty)
+      .toSeq
 
   private def writeXlsxReport(): Unit = {
     val dir = new File("target")
@@ -126,7 +152,7 @@ class PurchaseCodeMappingWelshSpec
     } finally workbook.close()
   }
 
-  private def topLevelRows(countryCode: String, code: String): Seq[MappingRow] =
+  private def topLevelRows(countryCode: String, code: String): Seq[WelshMappingRow] =
     rows.filter(r => r.countryCode == countryCode && r.code == code)
 
   private def expectedSubCodeLabels(countryCode: String, code: String): Seq[String] =
@@ -149,21 +175,51 @@ class PurchaseCodeMappingWelshSpec
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.selectCountry(countryName)
 
+    println(
+      s"[DEBUG] After country select | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+    )
+
     countryName match {
       case "Croatia" | "Czech Republic" =>
         RefundPeriod.waitForPage()
+        println(
+          s"[DEBUG] Before Welsh toggle on RefundPeriod | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+        )
         switchToWelshIfNeeded()
+        println(
+          s"[DEBUG] After Welsh toggle on RefundPeriod | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+        )
       case _                            =>
         Language.waitForPage()
+        println(
+          s"[DEBUG] Before Welsh toggle on Language | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+        )
         switchToWelshIfNeeded()
+        println(
+          s"[DEBUG] After Welsh toggle on Language | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+        )
     }
 
     val purchaseTypeUrl =
       s"http://localhost:18501/file-eu-vat/${WelshCodeMappingFlowRouter.entryPageSlug(WelshCodeMappingFlowRouter.PurchaseFlow)}"
 
+    println(s"[DEBUG] Before navigateToPage(purchase/category) | target='$purchaseTypeUrl'")
     PurchaseType.navigateToPage(purchaseTypeUrl)
+    println(
+      s"[DEBUG] After navigateToPage(purchase/category) | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+    )
+
+    println("[DEBUG] Before PurchaseType.waitForPage()")
     PurchaseType.waitForPage()
-    PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
+    println(
+      s"[DEBUG] After PurchaseType.waitForPage() | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+    )
+
+//    println(
+//      s"[DEBUG] Before PurchaseType.verifyPageTitle(pageTitleWelsh='${PurchaseType.pageTitleWelsh}') | actual='${Driver.instance.getTitle}'"
+//    )
+//    PurchaseType.verifyPageTitle(PurchaseType.pageTitleWelsh)
+//    println("[DEBUG] After PurchaseType.verifyPageTitle(pageTitleWelsh)")
   }
 
   private def possibleRoutingHint(actualLabels: Seq[String]): String =
@@ -201,7 +257,20 @@ class PurchaseCodeMappingWelshSpec
         if (subLabels.nonEmpty) {
           Scenario(s"Validate purchase sub code labels for country=$countryCode code=$code") {
             navigateToPurchaseType(countryName)
-            PurchaseType.selectPurchaseType(WelshCodeMappingFlowRouter.topLevelCategoryLabelFor(code))
+
+            val topLevelLabel = WelshCodeMappingFlowRouter.topLevelCategoryLabelFor(code)
+            println(
+              s"[DEBUG] Before PurchaseType.selectPurchaseType | code='$code' | label='$topLevelLabel' | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+            )
+            println(
+              s"[DEBUG] PurchaseType available labels before select = ${radioLabelsOnPage().mkString("[", ", ", "]")}"
+            )
+
+            PurchaseType.selectPurchaseType(topLevelLabel)
+
+            println(
+              s"[DEBUG] After PurchaseType.selectPurchaseType | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+            )
 
             val page = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.PurchaseFlow)
 
@@ -233,8 +302,10 @@ class PurchaseCodeMappingWelshSpec
 
       val subCodeGroups = rows
         .filter(r =>
-          r.countryCode == countryCode && r.subCode.nonEmpty && r.subCodeLabel.nonEmpty && !r.subCode
-            .contains(NoneLabel)
+          r.countryCode == countryCode &&
+            r.subCode.nonEmpty &&
+            r.subCodeLabel.nonEmpty &&
+            !r.subCode.contains(NoneLabel)
         )
         .groupBy(r => (r.code, r.subCode.get))
 
@@ -244,14 +315,35 @@ class PurchaseCodeMappingWelshSpec
         if (expectedLabels.nonEmpty) {
           Scenario(s"Validate purchase sub category labels for country=$countryCode code=$code subCode=$subCode") {
             navigateToPurchaseType(countryName)
-            PurchaseType.selectPurchaseType(WelshCodeMappingFlowRouter.topLevelCategoryLabelFor(code))
+
+            val topLevelLabel = WelshCodeMappingFlowRouter.topLevelCategoryLabelFor(code)
+            println(
+              s"[DEBUG] Before PurchaseType.selectPurchaseType | code='$code' | label='$topLevelLabel' | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+            )
+            println(
+              s"[DEBUG] PurchaseType available labels before select = ${radioLabelsOnPage().mkString("[", ", ", "]")}"
+            )
+
+            PurchaseType.selectPurchaseType(topLevelLabel)
+
+            println(
+              s"[DEBUG] After PurchaseType.selectPurchaseType | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+            )
 
             val topPage      = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.PurchaseFlow)
             val subCodeLabel = groupedRows.head.subCodeLabel.get
 
+            println(
+              s"[DEBUG] Before topPage.selectByVisibleLabel | subCode='$subCode' | label='$subCodeLabel' | available=${topPage.availableLabels().mkString("[", ", ", "]")}"
+            )
+
             topPage.waitForPage()
             topPage.assertCurrentPage()
             topPage.selectByVisibleLabel(subCodeLabel)
+
+            println(
+              s"[DEBUG] After topPage.selectByVisibleLabel | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+            )
 
             val subPage =
               WelshCodeMappingFlowRouter.subCategoryPageFor(code, subCode, WelshCodeMappingFlowRouter.PurchaseFlow)

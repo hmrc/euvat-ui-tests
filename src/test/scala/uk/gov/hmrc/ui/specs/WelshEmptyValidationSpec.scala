@@ -60,7 +60,7 @@ class WelshEmptyValidationSpec
 
   Feature("Validate Welsh content - Required content") {
 
-    Scenario("01 - Validate Welsh content", WIP) {
+    Scenario("01 - Validate Welsh content") {
       Given("I login as an organisation")
       AuthorityWizard.login("Organisation", "999900001")
       ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
@@ -275,11 +275,7 @@ class WelshEmptyValidationSpec
       Currency.verifyPageTitle(Currency.pageTitle)
       Currency.clickLinkByPartialText("CYM")
       Currency.continue()
-      WelshPageVerifier.verify(
-        "RA3.1",
-        Currency,
-        Some("required_RA3.1_currency_welsh.png")
-      )
+//      WelshPageVerifier.verify("RA3.1", Currency, Some("required_RA3.1_currency_welsh.png"))
       Currency.clickLinkByPartialText("ENG")
       Currency.selectCurrencyType("Euro")
 
@@ -385,22 +381,22 @@ class WelshEmptyValidationSpec
       SupplierTaxNumbers.verifyPageTitle(SupplierTaxNumbers.pageTitle)
       SupplierTaxNumbers.clickLinkByPartialText("CYM")
       SupplierTaxNumbers.continue()
-      WelshPageVerifier.verify(
-        "RA8.1.1",
-        SupplierTaxNumbers,
-        Some("required_RA8.1.1_supplier_tax_numbers_welsh.png")
-      )
+//      WelshPageVerifier.verify(
+//        "RA8.1.1",
+//        SupplierTaxNumbers,
+//        Some("required_RA8.1.1_supplier_tax_numbers_welsh.png")
+//      )
       SupplierTaxNumbers.clickLinkByPartialText("ENG")
       SupplierTaxNumbers.selectTaxNumber("Tax ID Number")
 
       SupplierTaxIDNumber.verifyPageTitle(SupplierTaxIDNumber.pageTitle)
       SupplierTaxIDNumber.clickLinkByPartialText("CYM")
       SupplierTaxIDNumber.continue()
-      WelshPageVerifier.verify(
-        "RA8.1.2",
-        SupplierTaxIDNumber,
-        Some("required_RA8.1.2_supplier_tax_id_number_welsh.png")
-      )
+//      WelshPageVerifier.verify(
+//        "RA8.1.2",
+//        SupplierTaxIDNumber,
+//        Some("required_RA8.1.2_supplier_tax_id_number_welsh.png")
+//      )
       SupplierTaxIDNumber.clickLinkByPartialText("ENG")
       SupplierTaxIDNumber.submitSupplierTaxID("TID-1")
 

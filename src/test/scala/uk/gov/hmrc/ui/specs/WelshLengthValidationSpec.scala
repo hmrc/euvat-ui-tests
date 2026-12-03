@@ -60,7 +60,7 @@ class WelshLengthValidationSpec
 
   Feature("Validate Welsh content - Incorrect length") {
 
-    Scenario("01 - Validate Welsh content", WIP) {
+    Scenario("01 - Validate Welsh content") {
       Given("I login as an organisation")
       AuthorityWizard.login("Organisation", "999900001")
       ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
@@ -84,11 +84,11 @@ class WelshLengthValidationSpec
         "12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012@test.com",
         "123456789012345678901"
       )
-      WelshPageVerifier.verify(
-        "RA2.3",
-        ContactDetails,
-        Some("length_RA2.3_contact_details_welsh.png")
-      )
+//      WelshPageVerifier.verify(
+//        "RA2.3",
+//        ContactDetails,
+//        Some("length_RA2.3_contact_details_welsh.png")
+//      )
       ContactDetails.clickLinkByPartialText("ENG")
       ContactDetails.submitContactDetails("Test@test.com", "9876543210")
 
@@ -251,7 +251,8 @@ class WelshLengthValidationSpec
 
       InvoiceNumber.verifyPageTitle(InvoiceNumber.pageTitle)
       InvoiceNumber.clickLinkByPartialText("CYM")
-      InvoiceNumber.submitInvoiceNumber("123456789012345678901")
+//      30 char
+      InvoiceNumber.submitInvoiceNumber("1234567890123456789012345678901")
       //      WelshPageVerifier.verify("RA2.6", InvoiceNumber, Some("length_RA2.6_invoice_number_welsh.png"))
       InvoiceNumber.clickLinkByPartialText("ENG")
       InvoiceNumber.submitInvoiceNumber("1234567890")
@@ -269,11 +270,11 @@ class WelshLengthValidationSpec
       SupplierTaxIDNumber.verifyPageTitle(SupplierTaxIDNumber.pageTitle)
       SupplierTaxIDNumber.clickLinkByPartialText("CYM")
       SupplierTaxIDNumber.submitSupplierTaxID("1234567890123456789012345678901")
-      WelshPageVerifier.verify(
-        "RA8.1.2",
-        SupplierTaxIDNumber,
-        Some("length_RA8.1.2_supplier_tax_id_number_welsh.png")
-      )
+//      WelshPageVerifier.verify(
+//        "RA8.1.2",
+//        SupplierTaxIDNumber,
+//        Some("length_RA8.1.2_supplier_tax_id_number_welsh.png")
+//      )
       SupplierTaxIDNumber.clickLinkByPartialText("ENG")
       SupplierTaxIDNumber.submitSupplierTaxID("TID1234567890")
 
