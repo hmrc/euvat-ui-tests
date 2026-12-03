@@ -23,11 +23,10 @@ import org.scalatest.featurespec.AnyFeatureSpec
 import org.scalatest.verbs.ShouldVerb
 import org.scalatest.{BeforeAndAfterAll, BeforeAndAfterEach, GivenWhenThen}
 import uk.gov.hmrc.selenium.webdriver.{Browser, Driver, ScreenshotOnFailure}
-import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund}
 import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.pages.imports.ImportType
+import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund}
 import uk.gov.hmrc.ui.utils.*
-import uk.gov.hmrc.selenium.webdriver.{Browser, Driver, ScreenshotOnFailure}
 
 import java.io.{File, FileOutputStream}
 import scala.collection.mutable.ListBuffer
@@ -216,11 +215,11 @@ class ImportCodeMappingWelshSpec
       s"[DEBUG] After ImportType.waitForPage() | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
     )
 
-//    println(
-//      s"[DEBUG] Before ImportType.verifyPageTitle(pageTitleWelsh='${ImportType.pageTitleWelsh}') | actual='${Driver.instance.getTitle}'"
-//    )
-//    ImportType.verifyPageTitle(ImportType.pageTitleWelsh)
-//    println("[DEBUG] After ImportType.verifyPageTitle(pageTitleWelsh)")
+    println(
+      s"[DEBUG] Before ImportType.verifyPageTitle(pageTitleWelsh='${ImportType.pageTitleWelsh}') | actual='${Driver.instance.getTitle}'"
+    )
+    ImportType.verifyPageTitle(ImportType.pageTitleWelsh)
+    println("[DEBUG] After ImportType.verifyPageTitle(pageTitleWelsh)")
   }
 
   private def possibleRoutingHint(actualLabels: Seq[String]): String =

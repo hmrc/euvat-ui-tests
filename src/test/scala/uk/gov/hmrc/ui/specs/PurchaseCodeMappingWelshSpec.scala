@@ -215,11 +215,11 @@ class PurchaseCodeMappingWelshSpec
       s"[DEBUG] After PurchaseType.waitForPage() | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
     )
 
-//    println(
-//      s"[DEBUG] Before PurchaseType.verifyPageTitle(pageTitleWelsh='${PurchaseType.pageTitleWelsh}') | actual='${Driver.instance.getTitle}'"
-//    )
-//    PurchaseType.verifyPageTitle(PurchaseType.pageTitleWelsh)
-//    println("[DEBUG] After PurchaseType.verifyPageTitle(pageTitleWelsh)")
+    println(
+      s"[DEBUG] Before PurchaseType.verifyPageTitle(pageTitleWelsh='${PurchaseType.pageTitleWelsh}') | actual='${Driver.instance.getTitle}'"
+    )
+    PurchaseType.verifyPageTitle(PurchaseType.pageTitleWelsh)
+    println("[DEBUG] After PurchaseType.verifyPageTitle(pageTitleWelsh)")
   }
 
   private def possibleRoutingHint(actualLabels: Seq[String]): String =
