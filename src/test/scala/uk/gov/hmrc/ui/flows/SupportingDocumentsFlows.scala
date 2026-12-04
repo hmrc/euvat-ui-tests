@@ -51,6 +51,7 @@ trait SupportingDocumentsFlows extends FlowLogging {
       UploadFile.continue()
       YourFile.verifyPageTitle(YourFile.pageTitle)
       YourFile.continueAfterFileUploaded()
+      UploadedFiles.continue()
     } else {
       AnySupportingDocuments.continueAsNo()
       MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
