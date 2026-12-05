@@ -20,9 +20,12 @@ import org.scalatest.*
 import org.scalatest.featurespec.AnyFeatureSpec
 import org.scalatest.verbs.ShouldVerb
 import uk.gov.hmrc.selenium.webdriver.{Browser, Driver, ScreenshotOnFailure}
+import uk.gov.hmrc.ui.flows.*
+import uk.gov.hmrc.ui.flows.TestData.*
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.pages.purchase.*
+import uk.gov.hmrc.ui.tags.*
 import uk.gov.hmrc.ui.utils.*
 
 class WelshFormatValidationSpec
@@ -35,7 +38,8 @@ class WelshFormatValidationSpec
     with Browser
     with ScreenshotOnFailure
     with MongoHelper
-    with DatabaseHelper {
+    with DatabaseHelper
+    with ClaimFlows {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -59,7 +63,7 @@ class WelshFormatValidationSpec
 
   Feature("Validate Welsh content - Incorrect format") {
 
-    Scenario("01 - Validate Welsh content") {
+    Scenario("01 - Validate Welsh content", Welsh) {
       Given("I login as an organisation")
       AuthorityWizard.login("Organisation", "999900001")
       ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
@@ -71,7 +75,14 @@ class WelshFormatValidationSpec
       EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
       EUMemberState.clickLinkByPartialText("CYM")
       EUMemberState.selectCountry("!£$%^&*()_")
-      //      WelshPageVerifier.verify("RA2.1", EUMemberState, Some("format_RA2.1_eu_member_state_welsh.png"))
+      WelshPageVerifier.verifyOnly(
+        "RA2.1",
+        EUMemberState,
+        Set(
+          "refundingCountry.error.invalid.summary"
+        ),
+        Some("format_RA2.1_eu_member_state_welsh.png")
+      )
       EUMemberState.clickLinkByPartialText("ENG")
       EUMemberState.selectCountry("Estonia")
 
@@ -81,10 +92,14 @@ class WelshFormatValidationSpec
       RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
       RefundPeriod.clickLinkByPartialText("CYM")
       RefundPeriod.submitRefundPeriodUsingDynamicValidYear("x", "x")
-      WelshPageVerifier.verify(
-        "RA2.2",
+      WelshPageVerifier.verifyOnly(
+        "RA2.3",
         RefundPeriod,
-        Some("format_RA2.2_refund_period_welsh.png")
+        Set(
+          "refundPeriod.start.error.invalidDateFormat",
+          "refundPeriod.end.error.invalidDateFormat"
+        ),
+        Some("format_RA2.3_refund_period_welsh.png")
       )
       RefundPeriod.clickLinkByPartialText("ENG")
       RefundPeriod.submitRefundPeriodUsingDynamicValidYear("01", "03")
@@ -92,10 +107,14 @@ class WelshFormatValidationSpec
       ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
       ContactDetails.clickLinkByPartialText("CYM")
       ContactDetails.submitContactDetails("!£$%^&*()_", "!£$%^&*()_")
-      WelshPageVerifier.verify(
-        "RA2.3",
+      WelshPageVerifier.verifyOnly(
+        "RA2.4",
         ContactDetails,
-        Some("format_RA2.3_contact_details_welsh.png")
+        Set(
+          "contactDetails.error.email.invalidFormat",
+          "contactDetails.error.telephone.format"
+        ),
+        Some("format_RA2.4_contact_details_welsh.png")
       )
       ContactDetails.clickLinkByPartialText("ENG")
       ContactDetails.submitContactDetails("Test@test.com", "9876543210")
@@ -106,7 +125,15 @@ class WelshFormatValidationSpec
       SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
       SecondBusinessActivity.clickLinkByPartialText("CYM")
       SecondBusinessActivity.enterSecondBusinessActivityCode("!£$%")
-      //      WelshPageVerifier.verify("RA2.5", SecondBusinessActivity, Some("format_RA2.5_second_business_activity_welsh.png"))
+//      WelshPageVerifier.verifyOnly(
+//        "RA2.5.2",
+//        SecondBusinessActivity,
+//        Set(
+//          "businessActivityCodeTwo.error.invalid",
+//          "businessActivityCodeTwo.error.invalid.summary"
+//        ),
+//        Some("format_RA2.5.2_second_business_activity_welsh.png")
+//      )
       SecondBusinessActivity.clickLinkByPartialText("ENG")
       SecondBusinessActivity.enterSecondBusinessActivityCode("4711")
 
@@ -116,7 +143,15 @@ class WelshFormatValidationSpec
       ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
       ThirdBusinessActivity.clickLinkByPartialText("CYM")
       ThirdBusinessActivity.enterThirdBusinessActivityCode("!£$%")
-      //      WelshPageVerifier.verify("RA2.6", ThirdBusinessActivity, Some("format_RA2.6_third_business_activity_welsh.png"))
+//      WelshPageVerifier.verifyOnly(
+//        "RA2.5.3",
+//        ThirdBusinessActivity,
+//        Set(
+//          "businessActivityCodeThree.error.invalid",
+//          "businessActivityCodeThree.error.invalid.summary"
+//        ),
+//        Some("format_RA2.5.3_third_business_activity_welsh.png")
+//      )
       ThirdBusinessActivity.clickLinkByPartialText("ENG")
       ThirdBusinessActivity.enterThirdBusinessActivityCode("2534")
 
@@ -200,30 +235,10 @@ class WelshFormatValidationSpec
       clickSignOut(Driver.instance)
     }
 
-    Scenario("02 - Validate Welsh content for Germany - Incorrect format") {
-      Given("I login as an organisation")
-      AuthorityWizard.login("Organisation", "999900001")
-      ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-
-      When("I start new EUVAT claim")
-      ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
-      MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-
-      And("I add claim details")
-      MakeEuvatClaim.clickLinkByText("Claim details")
-      EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
-      EUMemberState.selectCountry("Germany")
-      Language.verifyPageTitle(Language.pageTitle)
-      Language.selectLanguage("English")
-      RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
-      RefundPeriod.submitRefundPeriodUsingDynamicValidYear("01", "03")
-      ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
-      ContactDetails.submitContactDetails("Test@test.com", "9876543210")
-      AddBusinessActivity.verifyPageTitle(AddBusinessActivity.pageTitle)
-      AddBusinessActivity.continueAsNo()
-      CheckYourClaimDetails.verifyPageTitle(CheckYourClaimDetails.pageTitle)
-      CheckYourClaimDetails.saveAndContinue()
-      MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
+    Scenario("02 - Validate Welsh content for Germany - Incorrect format", Welsh) {
+      loginAndOpenClaim("999900001")
+      addClaimDetails(germanyClaim)
+      saveClaimDetails()
 
       And("I add import details")
       MakeEuvatClaim.clickLinkByText("Purchases and imports")

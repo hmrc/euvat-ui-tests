@@ -20,10 +20,12 @@ import org.scalatest.*
 import org.scalatest.featurespec.AnyFeatureSpec
 import org.scalatest.verbs.ShouldVerb
 import uk.gov.hmrc.selenium.webdriver.{Browser, Driver, ScreenshotOnFailure}
+import uk.gov.hmrc.ui.flows.*
+import uk.gov.hmrc.ui.flows.TestData.*
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.pages.purchase.*
-import uk.gov.hmrc.ui.tags.WIP
+import uk.gov.hmrc.ui.tags.*
 import uk.gov.hmrc.ui.utils.*
 
 class WelshLengthValidationSpec
@@ -36,7 +38,8 @@ class WelshLengthValidationSpec
     with Browser
     with ScreenshotOnFailure
     with MongoHelper
-    with DatabaseHelper {
+    with DatabaseHelper
+    with ClaimFlows {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -60,7 +63,7 @@ class WelshLengthValidationSpec
 
   Feature("Validate Welsh content - Incorrect length") {
 
-    Scenario("01 - Validate Welsh content") {
+    Scenario("01 - Validate Welsh content", Welsh) {
       Given("I login as an organisation")
       AuthorityWizard.login("Organisation", "999900001")
       ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
@@ -80,15 +83,20 @@ class WelshLengthValidationSpec
 
       ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
       ContactDetails.clickLinkByPartialText("CYM")
+//      Email 100 char, Telephone 20 char
       ContactDetails.submitContactDetails(
         "12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012@test.com",
         "123456789012345678901"
       )
-//      WelshPageVerifier.verify(
-//        "RA2.3",
-//        ContactDetails,
-//        Some("length_RA2.3_contact_details_welsh.png")
-//      )
+      WelshPageVerifier.verifyOnly(
+        "RA2.4",
+        ContactDetails,
+        Set(
+          "contactDetails.error.email.maxLength",
+          "contactDetails.error.telephone.maxLength"
+        ),
+        Some("length_RA2.4_contact_details_welsh.png")
+      )
       ContactDetails.clickLinkByPartialText("ENG")
       ContactDetails.submitContactDetails("Test@test.com", "9876543210")
 
@@ -98,7 +106,14 @@ class WelshLengthValidationSpec
       SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
       SecondBusinessActivity.clickLinkByPartialText("CYM")
       SecondBusinessActivity.enterSecondBusinessActivityCode("12345")
-      //      WelshPageVerifier.verify("RA2.5", SecondBusinessActivity, Some("length_RA2.5_second_business_activity_welsh.png"))
+//      WelshPageVerifier.verifyOnly(
+//        "RA2.5.2",
+//        SecondBusinessActivity,
+//        Set(
+//          "businessActivityCodeTwo.error.length"
+//        ),
+//        Some("length_RA2.5.2_second_business_activity_welsh.png")
+//      )
       SecondBusinessActivity.clickLinkByPartialText("ENG")
       SecondBusinessActivity.enterSecondBusinessActivityCode("4711")
 
@@ -108,7 +123,14 @@ class WelshLengthValidationSpec
       ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
       ThirdBusinessActivity.clickLinkByPartialText("CYM")
       ThirdBusinessActivity.enterThirdBusinessActivityCode("12345")
-      //      WelshPageVerifier.verify("RA2.6", ThirdBusinessActivity, Some("length_RA2.6_third_business_activity_welsh.png"))
+//      WelshPageVerifier.verifyOnly(
+//        "RA2.5.3",
+//        ThirdBusinessActivity,
+//        Set(
+//          "businessActivityCodeThree.error.length"
+//        ),
+//        Some("length_RA2.5.3_third_business_activity_welsh.png")
+//      )
       ThirdBusinessActivity.clickLinkByPartialText("ENG")
       ThirdBusinessActivity.enterThirdBusinessActivityCode("2534")
 
@@ -150,6 +172,7 @@ class WelshLengthValidationSpec
 
       SupplierName.verifyPageTitle(SupplierName.pageTitle)
       SupplierName.clickLinkByPartialText("CYM")
+//      35 char
       SupplierName.submitSupplierName("123456789012345678901234567890123456")
       //      WelshPageVerifier.verify("RA2.8", SupplierName, Some("length_RA2.8_supplier_name_welsh.png"))
       SupplierName.clickLinkByPartialText("ENG")
@@ -168,6 +191,7 @@ class WelshLengthValidationSpec
 
       VATRegistrationNumber.verifyPageTitle(VATRegistrationNumber.pageTitle)
       VATRegistrationNumber.clickLinkByPartialText("CYM")
+//      12 char
       VATRegistrationNumber.submitVATRegistrationNumber("EE00000000013")
       //      WelshPageVerifier.verify("RA2.10", VATRegistrationNumber, Some("length_RA2.10_vat_registration_number_welsh.png"))
       VATRegistrationNumber.clickLinkByPartialText("ENG")
@@ -201,30 +225,10 @@ class WelshLengthValidationSpec
       clickSignOut(Driver.instance)
     }
 
-    Scenario("02 - Validate Welsh content for Germany - Incorrect length") {
-      Given("I login as an organisation")
-      AuthorityWizard.login("Organisation", "999900001")
-      ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-
-      When("I start new EUVAT claim")
-      ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
-      MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-
-      And("I add claim details")
-      MakeEuvatClaim.clickLinkByText("Claim details")
-      EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
-      EUMemberState.selectCountry("Germany")
-      Language.verifyPageTitle(Language.pageTitle)
-      Language.selectLanguage("English")
-      RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
-      RefundPeriod.submitRefundPeriodUsingDynamicValidYear("01", "03")
-      ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
-      ContactDetails.submitContactDetails("Test@test.com", "9876543210")
-      AddBusinessActivity.verifyPageTitle(AddBusinessActivity.pageTitle)
-      AddBusinessActivity.continueAsNo()
-      CheckYourClaimDetails.verifyPageTitle(CheckYourClaimDetails.pageTitle)
-      CheckYourClaimDetails.saveAndContinue()
-      MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
+    Scenario("02 - Validate Welsh content for Germany - Incorrect length", Welsh) {
+      loginAndOpenClaim("999900001")
+      addClaimDetails(germanyClaim)
+      saveClaimDetails()
 
       And("I add purchase details")
       MakeEuvatClaim.clickLinkByText("Purchases and imports")
@@ -239,6 +243,7 @@ class WelshLengthValidationSpec
 
       InvoiceItemDescription.verifyPageTitle(InvoiceItemDescription.pageTitle)
       InvoiceItemDescription.clickLinkByPartialText("CYM")
+//      255 char
       InvoiceItemDescription.submitItemDescription(
         "1234561234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
       )
@@ -251,7 +256,7 @@ class WelshLengthValidationSpec
 
       InvoiceNumber.verifyPageTitle(InvoiceNumber.pageTitle)
       InvoiceNumber.clickLinkByPartialText("CYM")
-//      30 char
+      //      30 char
       InvoiceNumber.submitInvoiceNumber("1234567890123456789012345678901")
       //      WelshPageVerifier.verify("RA2.6", InvoiceNumber, Some("length_RA2.6_invoice_number_welsh.png"))
       InvoiceNumber.clickLinkByPartialText("ENG")
@@ -269,10 +274,14 @@ class WelshLengthValidationSpec
 
       SupplierTaxIDNumber.verifyPageTitle(SupplierTaxIDNumber.pageTitle)
       SupplierTaxIDNumber.clickLinkByPartialText("CYM")
-      SupplierTaxIDNumber.submitSupplierTaxID("1234567890123456789012345678901")
-//      WelshPageVerifier.verify(
+//      20 char
+      SupplierTaxIDNumber.submitSupplierTaxID("123456789012345678901")
+//      WelshPageVerifier.verifyOnly(
 //        "RA8.1.2",
 //        SupplierTaxIDNumber,
+//        Set(
+//          "supplierTaxIDNumber.error.length"
+//        ),
 //        Some("length_RA8.1.2_supplier_tax_id_number_welsh.png")
 //      )
       SupplierTaxIDNumber.clickLinkByPartialText("ENG")

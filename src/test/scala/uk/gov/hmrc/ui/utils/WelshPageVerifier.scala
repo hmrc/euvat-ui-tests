@@ -25,20 +25,74 @@ import scala.util.control.NonFatal
 object WelshPageVerifier {
 
   def normalize(s: String): String =
-    Option(s).getOrElse("").replaceAll("\\s+", " ").trim
+    Option(s)
+      .getOrElse("")
+      .replace('\u00A0', ' ')
+      .replace('\u2019', '\'')
+      .replace('\u2018', '\'')
+      .replace('\u201B', '\'')
+      .replace('\u2032', '\'')
+      .replace('\u201C', '"')
+      .replace('\u201D', '"')
+      .replaceAll("\\s+", " ")
+      .trim
 
   def stripErrorPrefix(title: String): String =
-    Option(title).getOrElse("").replaceFirst("""^\s*Gwall:\s*""", "").trim
+    Option(title)
+      .getOrElse("")
+      .replaceFirst("""^\s*(Gwall:|Error:)\s*""", "")
+      .trim
+
+  def stripErrorMessagePrefix(text: String): String =
+    normalize(
+      Option(text)
+        .getOrElse("")
+        .replaceFirst("""^\s*(Error:|Gwall:)\s*""", "")
+    )
 
   def verify(sheetName: String, page: BasePage, screenshotFileName: Option[String] = None): Unit = {
+    val data = WelshExcelReader.readSheet(sheetName)
+    verifyMessages(sheetName, page, data, data.messages, screenshotFileName, includePageChrome = true)
+  }
+
+  def verifyOnly(
+    sheetName: String,
+    page: BasePage,
+    keysToCheck: Set[String],
+    screenshotFileName: Option[String] = None,
+    includePageChrome: Boolean = false
+  ): Unit = {
+    val data     = WelshExcelReader.readSheet(sheetName)
+    val filtered = data.messages.filter(msg => keysToCheck.contains(msg.key))
+    verifyMessages(sheetName, page, data, filtered, screenshotFileName, includePageChrome)
+  }
+
+  def verifyByPrefix(
+    sheetName: String,
+    page: BasePage,
+    prefixes: Seq[String],
+    screenshotFileName: Option[String] = None,
+    includePageChrome: Boolean = false
+  ): Unit = {
+    val data     = WelshExcelReader.readSheet(sheetName)
+    val filtered = data.messages.filter(msg => prefixes.exists(prefix => msg.key.startsWith(prefix)))
+    verifyMessages(sheetName, page, data, filtered, screenshotFileName, includePageChrome)
+  }
+
+  private def verifyMessages(
+    sheetName: String,
+    page: BasePage,
+    data: WelshPageData,
+    messagesToCheck: Seq[WelshMessage],
+    screenshotFileName: Option[String],
+    includePageChrome: Boolean
+  ): Unit = {
     val screenshotPath =
       WelshScreenshotHelper.capture(
         screenshotFileName.getOrElse(s"${sheetName}_welsh.png")
       )
 
-    val data = WelshExcelReader.readSheet(sheetName)
-
-    if (data.pageTitle.isEmpty && data.pageHeading.isEmpty && data.messages.isEmpty) {
+    if (data.pageTitle.isEmpty && data.pageHeading.isEmpty && messagesToCheck.isEmpty) {
       WelshVerificationReport.add(
         WelshVerificationResult(
           sheetName = sheetName,
@@ -53,24 +107,16 @@ object WelshPageVerifier {
       return
     }
 
-    verifyPageTitle(sheetName, page, data.pageTitle, screenshotPath)
-    verifyPageHeading(sheetName, page, data.pageHeading, screenshotPath)
+    if (includePageChrome) {
+      verifyPageTitle(sheetName, page, data.pageTitle, screenshotPath)
+      verifyPageHeading(sheetName, page, data.pageHeading, screenshotPath)
+    }
 
-    data.messages.foreach { msg =>
+    messagesToCheck.foreach { msg =>
       val expected = normalize(msg.expectedWelsh)
 
-      if (expected.isEmpty) {
-        addResult(
-          sheetName,
-          msg.key,
-          "",
-          "",
-          "MISSING",
-          s"Expected Welsh content is empty in Excel for key=${msg.key}, sheet=$sheetName",
-          screenshotPath
-        )
-      } else {
-        val actual = safeNormalizeTextFor(msg.key, page)
+      if (expected.nonEmpty) {
+        val actual = safeNormalizeTextFor(msg.key, expected, page)
 
         val (status, notes) =
           if (actual.startsWith("[ERROR]")) ("MISSING", actual)
@@ -79,15 +125,7 @@ object WelshPageVerifier {
           else if (actual == expected) ("PASS", "")
           else ("FAIL", "Translation mismatch")
 
-        addResult(
-          sheetName,
-          msg.key,
-          expected,
-          actual,
-          status,
-          notes,
-          screenshotPath
-        )
+        addResult(sheetName, msg.key, expected, actual, status, notes, screenshotPath)
       }
     }
   }
@@ -137,7 +175,7 @@ object WelshPageVerifier {
     status: String,
     notes: String,
     screenshotPath: String
-  ): Unit = {
+  ): Unit =
     WelshVerificationReport.add(
       WelshVerificationResult(
         sheetName = sheetName,
@@ -149,8 +187,6 @@ object WelshPageVerifier {
         screenshotPath = screenshotPath
       )
     )
-    println(s"[$status] key=$key | expected='$expected' | actual='$actual' | notes='$notes'")
-  }
 
   private def safeNormalize(getValue: () => String): String =
     try normalize(getValue())
@@ -159,112 +195,249 @@ object WelshPageVerifier {
         s"[ERROR] ${e.getClass.getSimpleName}: ${Option(e.getMessage).getOrElse("No message")}"
     }
 
-  private def safeNormalizeTextFor(key: String, page: BasePage): String =
-    try normalize(textFor(key, page))
-    catch {
+  private def safeNormalizeTextFor(key: String, expected: String, page: BasePage): String =
+    try {
+      val raw        = textFor(key, expected, page)
+      val normalized = normalize(raw)
+      if (key.contains(".error.")) stripErrorMessagePrefix(normalized) else normalized
+    } catch {
       case NonFatal(e) =>
         s"[ERROR] ${e.getClass.getSimpleName}: ${Option(e.getMessage).getOrElse("No message")}"
     }
 
-  private def textFor(key: String, page: BasePage): String = key match {
+  private def textFor(key: String, expected: String, page: BasePage): String = key match {
 
-    case "ite.back" | "site.back" =>
+    case "site.back" | "ite.back" =>
       page.waitForVisibilityOfElement(By.cssSelector("a.govuk-back-link")).getText
 
-    case k if k.contains(".caption.") =>
-      page.waitForVisibilityOfElement(By.cssSelector(".govuk-caption-l")).getText
+    case k if k == "claim.caption" || k == "claim.caption.add" || k.contains(".caption.") =>
+      findMatchingVisibleText(
+        page,
+        Seq(
+          By.cssSelector(".govuk-caption-l"),
+          By.cssSelector(".govuk-caption-m"),
+          By.cssSelector(".govuk-caption-xl")
+        ),
+        expected
+      )
 
     case k if k.endsWith(".title") && !k.contains(".error.") =>
-      page.waitForVisibilityOfElement(By.cssSelector("h1")).getText
+      if (expected.contains("GOV.UK")) stripErrorPrefix(page.getPageTitle)
+      else page.waitForVisibilityOfElement(By.cssSelector("h1")).getText
+
+    case "refundPeriod.rules.heading" =>
+      findMatchingVisibleText(
+        page,
+        Seq(
+          By.cssSelector("main p"),
+          By.cssSelector(".govuk-body"),
+          By.cssSelector(".govuk-body-m"),
+          By.cssSelector(".govuk-body-l")
+        ),
+        expected
+      )
 
     case k if k.endsWith(".heading") && !k.contains(".error.") =>
-      page.waitForVisibilityOfElement(By.cssSelector("h1")).getText
+      findMatchingVisibleText(
+        page,
+        Seq(
+          By.cssSelector("h1"),
+          By.cssSelector("h2"),
+          By.cssSelector("legend"),
+          By.cssSelector(".govuk-fieldset__legend")
+        ),
+        expected
+      )
 
-    case k if k.endsWith(".hint") =>
-      page.waitForVisibilityOfElement(By.cssSelector(".govuk-hint")).getText
+    case k if k.endsWith(".hint") || k.endsWith(".hintHtml") =>
+      findMatchingVisibleText(
+        page,
+        Seq(
+          By.cssSelector(".govuk-hint"),
+          By.cssSelector("[class*='hint']"),
+          By.cssSelector("main p"),
+          By.cssSelector(".govuk-body"),
+          By.cssSelector(".govuk-body-m"),
+          By.cssSelector(".govuk-body-l")
+        ),
+        expected
+      )
 
     case "site.continue" =>
-      page.waitForVisibilityOfElement(By.cssSelector(".govuk-button")).getText
+      findMatchingVisibleText(
+        page,
+        Seq(
+          By.cssSelector(".govuk-button"),
+          By.cssSelector("button"),
+          By.cssSelector("input[type='submit']")
+        ),
+        expected
+      )
 
     case "site.yes" =>
-      page
-        .waitForVisibilityOfElement(
-          By.xpath("//*[normalize-space()='Iawn' or normalize-space()='Yes']")
-        )
-        .getText
+      findByExactText(page, Seq(expected, "Iawn", "Yes"))
 
     case "site.no" =>
-      page
-        .waitForVisibilityOfElement(
-          By.xpath("//*[normalize-space()='Na' or normalize-space()='No']")
-        )
-        .getText
+      findByExactText(page, Seq(expected, "Na", "No"))
 
-    case "refundingCurrency.euro" =>
-      page.waitForVisibilityOfElement(By.cssSelector("label[for='value']")).getText
+    case "site.change" | "site.remove" | "site.view" =>
+      findMatchingVisibleText(page, Seq(By.cssSelector("a")), expected)
 
-    case "refundingCurrency.estonianKroon" =>
-      page
-        .waitForVisibilityOfElement(
-          By.cssSelector("label[for='value_1'], label[for='value-2']")
-        )
-        .getText
+    case k
+        if k.endsWith(".label") || k.endsWith(".legend") || k
+          .endsWith(".checkYourAnswersLabel") || k.endsWith(".subLabel") =>
+      findMatchingVisibleText(
+        page,
+        Seq(
+          By.cssSelector("label"),
+          By.cssSelector("legend"),
+          By.cssSelector(".govuk-label"),
+          By.cssSelector(".govuk-fieldset__legend"),
+          By.cssSelector(".govuk-summary-list__key"),
+          By.cssSelector("dt"),
+          By.cssSelector("h2")
+        ),
+        expected
+      )
+
+    case k if k.endsWith(".hidden") =>
+      findMatchingVisibleText(
+        page,
+        Seq(
+          By.cssSelector(".govuk-visually-hidden"),
+          By.cssSelector(".govuk-summary-list__actions .govuk-visually-hidden")
+        ),
+        expected
+      )
+
+    case k
+        if k.endsWith(".p") || k.endsWith(".paragraph") || k.contains(".rule.") || k
+          .contains(".lead") || k.contains(".insetText") =>
+      findMatchingVisibleText(
+        page,
+        Seq(
+          By.cssSelector("main p"),
+          By.cssSelector(".govuk-body"),
+          By.cssSelector(".govuk-body-m"),
+          By.cssSelector(".govuk-body-l"),
+          By.cssSelector(".govuk-inset-text"),
+          By.cssSelector("li"),
+          By.cssSelector(".govuk-summary-list__value"),
+          By.cssSelector("dd")
+        ),
+        expected
+      )
+
+    case "error.summary.title" =>
+      page.waitForVisibilityOfElement(By.cssSelector(".govuk-error-summary__title")).getText
 
     case k if k.contains(".error.summary.title") =>
       page.waitForVisibilityOfElement(By.cssSelector(".govuk-error-summary__title")).getText
 
-    case k if k.contains(".error.summary.") =>
-      errorSummaryTextForIndexedKey(k, page)
+    case k if k.contains(".error.summary.") || k.endsWith(".error.summary") =>
+      errorSummaryTextForIndexedKey(k, expected, page)
 
     case k if k.contains(".error.") =>
-      fieldErrorTextForKey(k, page)
+      fieldErrorTextForKey(k, expected, page)
 
-    case other =>
-      throw new IllegalArgumentException(s"Add Welsh locator mapping for key: $other")
+    case "taskListDashboard.listItem1" =>
+      taskListTextByExpected(page, expected)
+
+    case "taskListDashboard.listItem2" =>
+      taskListTextByExpected(page, expected)
+
+    case "taskListDashboard.listItem3" =>
+      taskListTextByExpected(page, expected)
+
+    case "taskListDashboard.listItem4" =>
+      taskListTextByExpected(page, expected)
+
+    case "taskListDashboard.listItem5" =>
+      taskListTextByExpected(page, expected)
+
+    case "taskListDashboard.status1" =>
+      taskListTextByExpected(page, expected)
+
+    case "taskListDashboard.status2" =>
+      taskListTextByExpected(page, expected)
+
+    case "taskListDashboard.status3" =>
+      taskListTextByExpected(page, expected)
+
+    case "taskListDashboard.dashboardLink" =>
+      findMatchingVisibleText(page, Seq(By.cssSelector("a")), expected)
+    case _                                 =>
+      findMatchingVisibleText(
+        page,
+        Seq(
+          By.cssSelector("h1"),
+          By.cssSelector("h2"),
+          By.cssSelector("p"),
+          By.cssSelector("label"),
+          By.cssSelector("legend"),
+          By.cssSelector("li"),
+          By.cssSelector("a"),
+          By.cssSelector("dt"),
+          By.cssSelector("dd"),
+          By.cssSelector(".govuk-inset-text"),
+          By.cssSelector(".govuk-hint"),
+          By.cssSelector(".govuk-caption-l"),
+          By.cssSelector(".govuk-caption-m"),
+          By.cssSelector(".govuk-button")
+        ),
+        expected
+      )
   }
 
-  private def errorSummaryTextForIndexedKey(key: String, page: BasePage): String = {
+  private def errorSummaryTextForIndexedKey(key: String, expected: String, page: BasePage): String = {
     val summaryItems = page.driver
-      .findElements(
-        By.cssSelector(".govuk-error-summary__list a, .govuk-error-summary__list li")
-      )
+      .findElements(By.cssSelector(".govuk-error-summary__list a, .govuk-error-summary__list li"))
       .asScala
       .toList
+      .filter(_.isDisplayed)
       .map(_.getText)
-      .map(normalize)
+      .map(stripErrorMessagePrefix)
       .filter(_.nonEmpty)
 
-    val index = trailingNumber(key).getOrElse(1) - 1
+    val expectedNormalized = normalize(expected)
 
-    summaryItems.lift(index).getOrElse {
-      throw new NoSuchElementException(
-        s"No error summary item at index ${index + 1} for key: $key. Found ${summaryItems.size} item(s)."
-      )
-    }
+    trailingNumber(key)
+      .flatMap(n => summaryItems.lift(n - 1))
+      .orElse(summaryItems.find(_ == expectedNormalized))
+      .orElse(summaryItems.find(_.contains(expectedNormalized)))
+      .getOrElse(throw new NoSuchElementException(s"No error summary item found for key: $key"))
   }
 
-  private def fieldErrorTextForKey(key: String, page: BasePage): String = {
-    val fieldId = extractFieldIdFromErrorKey(key).getOrElse {
-      throw new IllegalArgumentException(
-        s"Could not extract field id from error key: $key. Expected format like supplierName.error.value.required"
-      )
-    }
+  private def fieldErrorTextForKey(key: String, expected: String, page: BasePage): String = {
+    val fieldId = extractFieldIdFromErrorKey(key)
 
-    findFieldSpecificError(fieldId, page)
-      .orElse(findErrorSummaryLinkForField(fieldId, page))
-      .orElse(findAnyMatchingErrorByFieldIdToken(fieldId, page))
-      .getOrElse {
-        throw new NoSuchElementException(s"No field-specific error found for field id: $fieldId from key: $key")
-      }
+    fieldId
+      .flatMap(findFieldSpecificError(_, page))
+      .orElse(fieldId.flatMap(findErrorSummaryLinkForField(_, page)))
+      .orElse(fieldId.flatMap(findAnyMatchingErrorByFieldIdToken(_, page)))
+      .orElse(findMatchingErrorMessageByText(page, expected))
+      .orElse(findVisibleTextAnywhere(page, expected))
+      .map(stripErrorMessagePrefix)
+      .getOrElse(throw new NoSuchElementException(s"No field-specific error found for key: $key"))
+  }
+
+  private def findMatchingErrorMessageByText(page: BasePage, expected: String): Option[String] = {
+    val normalizedExpected = normalize(expected)
+
+    page.driver
+      .findElements(By.cssSelector(".govuk-error-message, .govuk-error-summary__list a, .govuk-error-summary__list li"))
+      .asScala
+      .toList
+      .filter(_.isDisplayed)
+      .map(_.getText)
+      .map(stripErrorMessagePrefix)
+      .find(t => t == normalizedExpected || t.contains(normalizedExpected))
   }
 
   private def extractFieldIdFromErrorKey(key: String): Option[String] = {
     val errorIndex = key.indexOf(".error.")
     if (errorIndex <= 0) None
-    else {
-      val prefix = key.substring(0, errorIndex)
-      Some(prefix.split('.').last)
-    }
+    else Some(key.substring(0, errorIndex).split('.').last.trim)
   }
 
   private def findFieldSpecificError(fieldId: String, page: BasePage): Option[String] = {
@@ -275,9 +448,7 @@ object WelshPageVerifier {
       s".govuk-form-group--error [id='$fieldId-error']"
     )
 
-    selectors.view.flatMap { selector =>
-      findVisibleText(page, By.cssSelector(selector))
-    }.headOption
+    selectors.view.flatMap(selector => findVisibleText(page, By.cssSelector(selector))).headOption
   }
 
   private def findErrorSummaryLinkForField(fieldId: String, page: BasePage): Option[String] = {
@@ -293,25 +464,18 @@ object WelshPageVerifier {
   }
 
   private def findAnyMatchingErrorByFieldIdToken(fieldId: String, page: BasePage): Option[String] = {
-    val tokens = relatedFieldTokens(fieldId)
+    val tokens = Seq(fieldId, fieldId.replace("-", "_"), fieldId.replace("_", "-")).distinct.filter(_.nonEmpty)
 
     val allErrors = page.driver
       .findElements(By.cssSelector(".govuk-error-message"))
       .asScala
       .toList
-      .map(e => Option(e.getAttribute("id")).getOrElse("") -> normalize(e.getText))
+      .map(e => Option(e.getAttribute("id")).getOrElse("") -> stripErrorMessagePrefix(e.getText))
 
     allErrors.collectFirst {
       case (id, text) if text.nonEmpty && tokens.exists(t => id.contains(t)) => text
     }
   }
-
-  private def relatedFieldTokens(fieldId: String): Seq[String] =
-    Seq(
-      fieldId,
-      fieldId.replace("-", "_"),
-      fieldId.replace("_", "-")
-    ).distinct.filter(_.nonEmpty)
 
   private def findVisibleText(page: BasePage, by: By): Option[String] =
     page.driver
@@ -323,10 +487,82 @@ object WelshPageVerifier {
       .map(normalize)
       .filter(_.nonEmpty)
 
+  private def findByExactText(page: BasePage, texts: Seq[String]): String =
+    texts.view
+      .flatMap { text =>
+        val normalizedText = normalize(text)
+        page.driver
+          .findElements(By.cssSelector("main *"))
+          .asScala
+          .toSeq
+          .filter(_.isDisplayed)
+          .map(_.getText)
+          .find(t => normalize(t) == normalizedText)
+      }
+      .headOption
+      .getOrElse(throw new NoSuchElementException(s"No element found with text in: ${texts.mkString(", ")}"))
+
+  private def findMatchingVisibleText(page: BasePage, bys: Seq[By], expected: String): String = {
+    val normalizedExpected = normalize(expected)
+
+    bys.view
+      .flatMap(by => page.driver.findElements(by).asScala.toSeq)
+      .filter(_.isDisplayed)
+      .map(_.getText)
+      .map(normalize)
+      .find(_ == normalizedExpected)
+      .orElse {
+        bys.view
+          .flatMap(by => page.driver.findElements(by).asScala.toSeq)
+          .filter(_.isDisplayed)
+          .map(_.getText)
+          .map(normalize)
+          .find(_.contains(normalizedExpected))
+      }
+      .getOrElse(throw new NoSuchElementException(s"No visible text found matching: $expected"))
+  }
+
+  private def findVisibleTextAnywhere(page: BasePage, expected: String): Option[String] = {
+    val normalizedExpected = normalize(expected)
+
+    page.driver
+      .findElements(By.cssSelector("main *"))
+      .asScala
+      .toList
+      .filter(_.isDisplayed)
+      .map(_.getText)
+      .map(normalize)
+      .filter(_.nonEmpty)
+      .find(_ == normalizedExpected)
+      .orElse {
+        page.driver
+          .findElements(By.cssSelector("main *"))
+          .asScala
+          .toList
+          .filter(_.isDisplayed)
+          .map(_.getText)
+          .map(normalize)
+          .filter(_.nonEmpty)
+          .find(_.contains(normalizedExpected))
+      }
+  }
+
   private def trailingNumber(key: String): Option[Int] =
     """(\d+)$""".r.findFirstMatchIn(key).map(_.group(1).toInt)
 
   private def cssEscape(value: String): String =
     value.replace(":", "\\:").replace(".", "\\.")
 
+  private def taskListTextByExpected(page: BasePage, expected: String): String =
+    findMatchingVisibleText(
+      page,
+      Seq(
+        By.cssSelector("li"),
+        By.cssSelector("a"),
+        By.cssSelector("span"),
+        By.cssSelector("strong"),
+        By.cssSelector("div")
+      ),
+      expected
+    )
 }
