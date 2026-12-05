@@ -64,13 +64,7 @@ class WelshLengthValidationSpec
   Feature("Validate Welsh content - Incorrect length") {
 
     Scenario("01 - Validate Welsh content", Welsh) {
-      Given("I login as an organisation")
-      AuthorityWizard.login("Organisation", "999900001")
-      ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-      ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
-
-      MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-      MakeEuvatClaim.clickLinkByText("Claim details")
+      loginAndOpenClaim("999900001")
 
       EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
       EUMemberState.selectCountry("Estonia")

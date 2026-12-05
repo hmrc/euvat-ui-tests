@@ -28,11 +28,11 @@ trait ClaimFlows extends FlowLogging {
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
     ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
+    MakeEuvatClaim.clickLinkByText("Claim details")
   }
 
   def addClaimDetails(data: ClaimData): Unit = {
     logStep("I add claim details")
-    MakeEuvatClaim.clickLinkByText("Claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.selectCountry(data.country)
 

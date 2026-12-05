@@ -64,13 +64,7 @@ class WelshFormatValidationSpec
   Feature("Validate Welsh content - Incorrect format") {
 
     Scenario("01 - Validate Welsh content", Welsh) {
-      Given("I login as an organisation")
-      AuthorityWizard.login("Organisation", "999900001")
-      ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-      ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
-
-      MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-      MakeEuvatClaim.clickLinkByText("Claim details")
+      loginAndOpenClaim("999900001")
 
       EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
       EUMemberState.clickLinkByPartialText("CYM")
