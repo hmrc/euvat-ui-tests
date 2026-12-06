@@ -32,4 +32,12 @@ object UploadedFiles extends BasePage {
     this
   }
 
+  def clickRemoveLink(itemText: String): this.type = {
+    val xpath =
+      s"""//table//tbody//th[normalize-space(.)="$itemText"]/following-sibling::td//a[contains(text(),"Remove")]"""
+
+    clickLinkByXpath(xpath)
+    this
+  }
+
 }
