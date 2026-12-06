@@ -19,17 +19,37 @@ package uk.gov.hmrc.ui.flows
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.MakeEuvatClaim
 import uk.gov.hmrc.ui.pages.purchase.*
-import uk.gov.hmrc.ui.utils.FlowLogging
+import uk.gov.hmrc.ui.utils.{FlowLogging, WelshPageVerifier}
 
 trait PurchaseFlowsWelsh extends FlowLogging {
 
-  def startPurchaseFlowWelsh(): Unit = {
+  private def verifyWelshIfListed(
+    config: WelshVerificationConfig,
+    sheetName: String,
+    page: BasePage,
+    screenshot: String
+  ): Unit =
+    if (config.shouldVerify(sheetName))
+      WelshPageVerifier.verify(sheetName, page, Some(screenshot))
+
+  private def verifyWelshOnlyIfListed(
+    config: WelshVerificationConfig,
+    sheetName: String,
+    page: BasePage,
+    keys: Set[String],
+    screenshot: String,
+    includePageChrome: Boolean = true
+  ): Unit =
+    if (config.shouldVerify(sheetName))
+      WelshPageVerifier.verifyOnly(sheetName, page, keys, Some(screenshot), includePageChrome)
+
+  def startPurchaseFlowWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I start a Purchase")
     MakeEuvatClaim.clickLinkByText("Purchases and imports")
 
     BeforeYouStart.verifyPageTitle(BeforeYouStart.pageTitle)
     BeforeYouStart.clickLinkByPartialText("CYM")
-    //      WelshPageVerifier.verify("RA2.1", BeforeYouStart, Some("required_RA2.1_before_you_start_welsh.png"))
+    verifyWelshIfListed(config, "RA3.0", BeforeYouStart, "required_RA3.0_before_you_start_welsh.png")
     BeforeYouStart.clickLinkByPartialText("ENG")
     BeforeYouStart.continue()
 
@@ -41,7 +61,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     AddPurchaseImport.selectPurchaseOrImport("Purchase")
   }
 
-  def addFoodPurchaseFlowWelsh(): Unit = {
+  def addFoodPurchaseFlowWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I add Purchase food type, subcode and subcategory")
     PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
     PurchaseType.clickLinkByPartialText("CYM")
@@ -65,7 +85,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     PurchaseSubcategoryFood.selectWhoFoodFor("The taxable person")
   }
 
-  def addOtherPurchaseFlowWelsh(): Unit = {
+  def addOtherPurchaseFlowWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I add Purchase Other type, subcode and Invoice description")
     PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
     PurchaseType.selectPurchaseType("Other")
@@ -86,7 +106,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     CheckPurchaseDetails.continue()
   }
 
-  def addOtherPurchaseFlowWelshLength(): Unit = {
+  def addOtherPurchaseFlowWelshLength(config: WelshVerificationConfig): Unit = {
     logStep("I add Purchase Other type, subcode and Invoice description")
     PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
     PurchaseType.selectPurchaseType("Other")
@@ -105,7 +125,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     InvoiceItemDescription.submitItemDescription("Invoice Item Description")
   }
 
-  def addStandardInvoiceFlowWelshFormat(): Unit = {
+  def addStandardInvoiceFlowWelshFormat(config: WelshVerificationConfig): Unit = {
     logStep("I add Standard invoice")
     InvoiceType.verifyPageTitle(InvoiceType.pageTitle)
     InvoiceType.selectInvoiceType("Standard invoice")
@@ -137,7 +157,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     VATRegistrationNumber.submitVATRegistrationNumber("EE0000000112")
   }
 
-  def addStandardInvoiceFlowWelshLength(): Unit = {
+  def addStandardInvoiceFlowWelshLength(config: WelshVerificationConfig): Unit = {
     InvoiceType.verifyPageTitle(InvoiceType.pageTitle)
     InvoiceType.selectInvoiceType("Standard invoice")
 
@@ -180,7 +200,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     VATRegistrationNumber.submitVATRegistrationNumber("EE0000000012")
   }
 
-  def duplicateVRNFlowWelsh(): Unit = {
+  def duplicateVRNFlowWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I add duplicate VRN for Standard invoice")
     InvoiceType.verifyPageTitle(InvoiceType.pageTitle)
     InvoiceType.clickLinkByPartialText("CYM")
@@ -231,7 +251,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     CheckSupplierVRN.continue()
   }
 
-  def addSimplifiedInvoiceFlowWelsh(): Unit = {
+  def addSimplifiedInvoiceFlowWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I add Simplified invoice")
     InvoiceType.verifyPageTitle(InvoiceType.pageTitle)
     InvoiceType.selectInvoiceType("Simplified invoice")
@@ -271,7 +291,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     SupplierTaxIDNumber.submitSupplierTaxID("TID-1")
   }
 
-  def addSimplifiedInvoiceFlowWelshLength(): Unit = {
+  def addSimplifiedInvoiceFlowWelshLength(config: WelshVerificationConfig): Unit = {
     logStep("I add Simplified invoice")
     InvoiceType.verifyPageTitle(InvoiceType.pageTitle)
     InvoiceType.selectInvoiceType("Simplified invoice")
@@ -302,7 +322,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     SupplierTaxIDNumber.submitSupplierTaxID("TID1234567890")
   }
 
-  def duplicateTIDFlowWelsh(): Unit = {
+  def duplicateTIDFlowWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I add duplicate TID for Simplified invoice")
     InvoiceType.verifyPageTitle(InvoiceType.pageTitle)
     InvoiceType.selectInvoiceType("Simplified invoice")
@@ -348,7 +368,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     CheckSupplierTaxIDNumber.continue()
   }
 
-  def addPurchaseCurrencyFlowWelsh(): Unit = {
+  def addPurchaseCurrencyFlowWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I add Purchase currency type")
     Currency.verifyPageTitle(Currency.pageTitle)
     Currency.clickLinkByPartialText("CYM")
@@ -357,8 +377,8 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     Currency.clickLinkByPartialText("ENG")
     Currency.selectCurrencyType("Euro")
   }
-  
-  def summaryFlowYesWelsh(): Unit = {
+
+  def summaryFlowYesWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I select Yes on the Purchase Import Summary")
     PurchaseImportSummary.clickLinkByPartialText("CYM")
     PurchaseImportSummary.continue()
@@ -367,7 +387,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     PurchaseImportSummary.continueAsYes()
   }
 
-  def addPurchaseAmountFlowWelshFormat(): Unit = {
+  def addPurchaseAmountFlowWelshFormat(config: WelshVerificationConfig): Unit = {
     logStep("I add Purchase VAT amounts")
     TotalPurchaseAmount.verifyPageTitle(TotalPurchaseAmount.pageTitle)
     TotalPurchaseAmount.clickLinkByPartialText("CYM")
@@ -393,7 +413,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
   }
 
-  def addPurchaseAmountFlowWelshLength(): Unit = {
+  def addPurchaseAmountFlowWelshLength(config: WelshVerificationConfig): Unit = {
     logStep("I add Purchase VAT amounts")
     TotalPurchaseAmount.verifyPageTitle(TotalPurchaseAmount.pageTitle)
     TotalPurchaseAmount.clickLinkByPartialText("CYM")
@@ -419,7 +439,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
   }
 
-  def vatWarningsPurchaseFlowWelsh(): Unit = {
+  def vatWarningsPurchaseFlowWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I check Purchase VAT amounts")
     TotalPurchaseAmount.verifyPageTitle(TotalPurchaseAmount.pageTitle)
     TotalPurchaseAmount.clickLinkByPartialText("CYM")
@@ -457,7 +477,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
   }
 
-  def checkYourPurchaseDetailsWelsh(): Unit = {
+  def checkYourPurchaseDetailsWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I check claim details")
     CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
     CheckYourPurchaseDetails.clickLinkByPartialText("CYM")

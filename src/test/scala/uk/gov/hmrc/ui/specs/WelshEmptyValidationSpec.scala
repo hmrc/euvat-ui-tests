@@ -64,19 +64,19 @@ class WelshEmptyValidationSpec
   Feature("Validate Welsh content") {
 
     Scenario("01 - Validate Welsh content - Required content", Welsh) {
-      loginAndOpenClaimWelsh("999900001")
-      addClaimDetailsWelsh(estoniaClaim)
-      checkClaimDetailsWelsh()
-      saveClaimDetailsWelsh()
+      loginAndOpenClaimWelsh("999900001", requiredWelshPagesEstonia)
+      addClaimDetailsWelsh(estoniaClaim, requiredWelshPagesEstonia)
+      checkClaimDetailsWelsh(requiredWelshPagesEstonia)
+      saveClaimDetailsWelsh(requiredWelshPagesEstonia)
 
-      startPurchaseFlowWelsh()
-      addFoodPurchaseFlowWelsh()
-      duplicateVRNFlowWelsh()
-      addPurchaseCurrencyFlowWelsh()
-      vatWarningsPurchaseFlowWelsh()
-      checkYourPurchaseDetailsWelsh()
+      startPurchaseFlowWelsh(requiredWelshPagesEstonia)
+      addFoodPurchaseFlowWelsh(requiredWelshPagesEstonia)
+      duplicateVRNFlowWelsh(requiredWelshPagesEstonia)
+      addPurchaseCurrencyFlowWelsh(requiredWelshPagesEstonia)
+      vatWarningsPurchaseFlowWelsh(requiredWelshPagesEstonia)
+      checkYourPurchaseDetailsWelsh(requiredWelshPagesEstonia)
       savePurchase()
-      summaryFlowYesWelsh()
+      summaryFlowYesWelsh(requiredWelshPagesEstonia)
 
 //  Not yet Welsh enabled
 //      addImportFlow()
@@ -107,9 +107,9 @@ class WelshEmptyValidationSpec
       addClaimDetails(germanyClaim)
       saveClaimDetails()
 
-      startPurchaseFlowWelsh()
-      addOtherPurchaseFlowWelsh()
-      duplicateTIDFlowWelsh()
+      startPurchaseFlowWelsh(requiredWelshPagesGermany)
+      addOtherPurchaseFlowWelsh(requiredWelshPagesGermany)
+      duplicateTIDFlowWelsh(requiredWelshPagesGermany)
 
 //      Not yet Welsh enabled
 //      addPurchaseAmountFlow()

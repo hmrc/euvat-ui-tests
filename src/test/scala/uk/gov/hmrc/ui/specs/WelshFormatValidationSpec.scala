@@ -65,13 +65,13 @@ class WelshFormatValidationSpec
 
     Scenario("01 - Validate Welsh content", Welsh) {
       loginAndOpenClaim("999900001")
-      addClaimDetailsWelshFormat(croatiaClaim)
+      addClaimDetailsWelshFormat(croatiaClaim, formatWelshPages)
       saveClaimDetails()
 
       startPurchaseFlow()
       addFoodPurchaseFlow(croatiaClaim)
-      addStandardInvoiceFlowWelshFormat()
-      addPurchaseAmountFlowWelshFormat()
+      addStandardInvoiceFlowWelshFormat(formatWelshPages)
+      addPurchaseAmountFlowWelshFormat(formatWelshPages)
 
       clickSignOut(Driver.instance)
     }

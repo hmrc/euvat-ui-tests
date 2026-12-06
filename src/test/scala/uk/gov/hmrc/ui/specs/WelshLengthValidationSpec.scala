@@ -65,13 +65,13 @@ class WelshLengthValidationSpec
 
     Scenario("01 - Validate Welsh content", Welsh) {
       loginAndOpenClaim("999900001")
-      addClaimDetailsWelshLength(croatiaClaim)
+      addClaimDetailsWelshLength(croatiaClaim, lengthWelshPages)
       saveClaimDetails()
 
       startPurchaseFlow()
       addFoodPurchaseFlow(croatiaClaim)
-      addStandardInvoiceFlowWelshLength()
-      addPurchaseAmountFlowWelshLength()
+      addStandardInvoiceFlowWelshLength(lengthWelshPages)
+      addPurchaseAmountFlowWelshLength(lengthWelshPages)
 
       clickSignOut(Driver.instance)
     }
@@ -82,8 +82,8 @@ class WelshLengthValidationSpec
       saveClaimDetails()
 
       startPurchaseFlow()
-      addOtherPurchaseFlowWelshLength()
-      addSimplifiedInvoiceFlowWelshLength()
+      addOtherPurchaseFlowWelshLength(lengthWelshPagesGermany)
+      addSimplifiedInvoiceFlowWelshLength(lengthWelshPagesGermany)
 
       clickSignOut(Driver.instance)
     }

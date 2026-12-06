@@ -17,12 +17,32 @@
 package uk.gov.hmrc.ui.flows
 
 import uk.gov.hmrc.ui.pages.*
-import uk.gov.hmrc.ui.pages.claim.{RefundPeriod, *}
+import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.utils.{FlowLogging, WelshPageVerifier}
 
 trait ClaimFlowsWelsh extends FlowLogging {
 
-  def loginAndOpenClaimWelsh(vrn: String): Unit = {
+  private def verifyWelshIfListed(
+    config: WelshVerificationConfig,
+    sheetName: String,
+    page: BasePage,
+    screenshot: String
+  ): Unit =
+    if (config.shouldVerify(sheetName))
+      WelshPageVerifier.verify(sheetName, page, Some(screenshot))
+
+  private def verifyWelshOnlyIfListed(
+    config: WelshVerificationConfig,
+    sheetName: String,
+    page: BasePage,
+    keys: Set[String],
+    screenshot: String,
+    includePageChrome: Boolean = true
+  ): Unit =
+    if (config.shouldVerify(sheetName))
+      WelshPageVerifier.verifyOnly(sheetName, page, keys, Some(screenshot), includePageChrome)
+
+  def loginAndOpenClaimWelsh(vrn: String, config: WelshVerificationConfig): Unit = {
     logStep("I login and open a claim")
     AuthorityWizard.login("Organisation", vrn)
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
@@ -33,17 +53,23 @@ trait ClaimFlowsWelsh extends FlowLogging {
 
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     MakeEuvatClaim.clickLinkByPartialText("CYM")
-    WelshPageVerifier.verify("RA1.1", MakeEuvatClaim, Some("required_RA1.1_make_euvat_claim_welsh.png"))
+    verifyWelshIfListed(
+      config,
+      "RA1.1",
+      MakeEuvatClaim,
+      "required_RA1.1_make_euvat_claim_welsh.png"
+    )
     MakeEuvatClaim.clickLinkByPartialText("ENG")
     MakeEuvatClaim.clickLinkByText("Claim details")
   }
 
-  def addClaimDetailsWelsh(data: ClaimData): Unit = {
+  def addClaimDetailsWelsh(data: ClaimData, config: WelshVerificationConfig): Unit = {
     logStep("I add claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.clickLinkByPartialText("CYM")
     EUMemberState.continue()
-    WelshPageVerifier.verifyOnly(
+    verifyWelshOnlyIfListed(
+      config,
       "RA2.1",
       EUMemberState,
       Set(
@@ -53,8 +79,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
         "refundingCountry.error.summary",
         "refundingCountry.error.summary.1"
       ),
-      Some("required_RA2.1_eu_member_state_welsh.png"),
-      includePageChrome = true
+      "required_RA2.1_eu_member_state_welsh.png"
     )
     EUMemberState.clickLinkByPartialText("ENG")
     EUMemberState.selectCountry(data.country)
@@ -63,7 +88,8 @@ trait ClaimFlowsWelsh extends FlowLogging {
       Language.verifyPageTitle(Language.pageTitle)
       Language.clickLinkByPartialText("CYM")
       Language.continue()
-      WelshPageVerifier.verifyOnly(
+      verifyWelshOnlyIfListed(
+        config,
         "RA2.2",
         Language,
         Set(
@@ -73,8 +99,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
           "site.continue",
           "refundingLanguage.error.required"
         ),
-        Some("required_RA2.2_language_welsh.png"),
-        includePageChrome = true
+        "required_RA2.2_language_welsh.png"
       )
       Language.clickLinkByPartialText("ENG")
       Language.selectLanguage(lang)
@@ -83,7 +108,8 @@ trait ClaimFlowsWelsh extends FlowLogging {
     RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
     RefundPeriod.clickLinkByPartialText("CYM")
     RefundPeriod.continue()
-    WelshPageVerifier.verifyOnly(
+    verifyWelshOnlyIfListed(
+      config,
       "RA2.3",
       RefundPeriod,
       Set(
@@ -104,8 +130,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
         "refundPeriod.start.error.required",
         "refundPeriod.end.error.required"
       ),
-      Some("required_RA2.3_refund_period_welsh.png"),
-      includePageChrome = true
+      "required_RA2.3_refund_period_welsh.png"
     )
     RefundPeriod.clickLinkByPartialText("ENG")
     RefundPeriod.submitRefundPeriodUsingDynamicValidYear(data.fromMonth, data.toMonth)
@@ -113,7 +138,8 @@ trait ClaimFlowsWelsh extends FlowLogging {
     ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
     ContactDetails.clickLinkByPartialText("CYM")
     ContactDetails.continue()
-    WelshPageVerifier.verifyOnly(
+    verifyWelshOnlyIfListed(
+      config,
       "RA2.4",
       ContactDetails,
       Set(
@@ -126,8 +152,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
         "site.continue",
         "contactDetails.error.email.required"
       ),
-      Some("required_RA2.4_contact_details_welsh.png"),
-      includePageChrome = true
+      "required_RA2.4_contact_details_welsh.png"
     )
     ContactDetails.clickLinkByPartialText("ENG")
     ContactDetails.submitContactDetails(data.email, data.phone)
@@ -141,13 +166,13 @@ trait ClaimFlowsWelsh extends FlowLogging {
     data.businessActivity match {
       case Some(activity) =>
         AddBusinessActivity.continueAsYes()
-        addBusinessActivityDetailsWelsh(activity)
+        addBusinessActivityDetailsWelsh(activity, config)
       case None           =>
         AddBusinessActivity.continueAsNo()
     }
   }
 
-  def addBusinessActivityDetailsWelsh(activity: BusinessActivityData): Unit = {
+  def addBusinessActivityDetailsWelsh(activity: BusinessActivityData, config: WelshVerificationConfig): Unit = {
     logStep("I add business activity details")
     SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
     SecondBusinessActivity.clickLinkByPartialText("CYM")
@@ -177,7 +202,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
     AddThirdBusinessActivity.continue()
   }
 
-  def addClaimDetailsWelshFormat(data: ClaimData): Unit = {
+  def addClaimDetailsWelshFormat(data: ClaimData, config: WelshVerificationConfig): Unit = {
     logStep("I add claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.clickLinkByPartialText("CYM")
@@ -232,13 +257,13 @@ trait ClaimFlowsWelsh extends FlowLogging {
     data.businessActivity match {
       case Some(activity) =>
         AddBusinessActivity.continueAsYes()
-        addBusinessActivityDetailsWelshFormat(activity)
+        addBusinessActivityDetailsWelshFormat(activity, config)
       case None           =>
         AddBusinessActivity.continueAsNo()
     }
   }
 
-  def addBusinessActivityDetailsWelshFormat(activity: BusinessActivityData): Unit = {
+  def addBusinessActivityDetailsWelshFormat(activity: BusinessActivityData, config: WelshVerificationConfig): Unit = {
     logStep("I add business activity details")
     SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
     SecondBusinessActivity.clickLinkByPartialText("CYM")
@@ -277,7 +302,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
     AddThirdBusinessActivity.continue()
   }
 
-  def addClaimDetailsWelshLength(data: ClaimData): Unit = {
+  def addClaimDetailsWelshLength(data: ClaimData, config: WelshVerificationConfig): Unit = {
     logStep("I add claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.selectCountry(data.country)
@@ -313,13 +338,13 @@ trait ClaimFlowsWelsh extends FlowLogging {
     data.businessActivity match {
       case Some(activity) =>
         AddBusinessActivity.continueAsYes()
-        addBusinessActivityDetailsWelshLength(activity)
+        addBusinessActivityDetailsWelshLength(activity, config)
       case None           =>
         AddBusinessActivity.continueAsNo()
     }
   }
 
-  def addBusinessActivityDetailsWelshLength(activity: BusinessActivityData): Unit = {
+  def addBusinessActivityDetailsWelshLength(activity: BusinessActivityData, config: WelshVerificationConfig): Unit = {
     logStep("I add business activity details")
     SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
     SecondBusinessActivity.clickLinkByPartialText("CYM")
@@ -356,7 +381,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
     AddThirdBusinessActivity.continue()
   }
 
-  def checkClaimDetailsWelsh(): Unit = {
+  def checkClaimDetailsWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I check claim details")
     CheckYourClaimDetails.verifyPageTitle(CheckYourClaimDetails.pageTitle)
     CheckYourClaimDetails.clickLinkByPartialText("CYM")
@@ -364,7 +389,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
     CheckYourClaimDetails.clickLinkByPartialText("ENG")
   }
 
-  def saveClaimDetailsWelsh(): Unit = {
+  def saveClaimDetailsWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I save claim details")
     CheckYourClaimDetails.saveAndContinue()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
@@ -377,7 +402,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
     MakeEuvatClaim.clickLinkByPartialText("ENG")
   }
 
-  def changeClaimDetailsRemoveSicCodesAfterSaveWelsh(): Unit = {
+  def changeClaimDetailsRemoveSicCodesAfterSaveWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I remove business activities after saving to database")
     MakeEuvatClaim.clickLinkByText("Claim details")
     ClaimDetails.verifyPageTitle(ClaimDetails.pageTitle)
