@@ -322,31 +322,6 @@ trait ImportFlows extends FlowLogging {
     ChangeYourImportDetails.saveAndContinue()
   }
 
-  def vatWarningsImportJourney(): Unit = {
-    logStep("I check Import VAT amounts")
-    CheckYourImportDetails.clickChangeLink("VAT claim")
-    TotalVatClaim.verifyPageTitle(TotalVatClaim.pageTitle)
-    TotalVatClaim.submitTotalVatClaim("3000.99")
-
-    CheckVATClaim.verifyPageTitle(CheckVATClaim.pageTitle)
-    CheckVATClaim.continue()
-    CheckYourImportDetails.verifyPageTitle(CheckYourImportDetails.pageTitle)
-
-    CheckYourImportDetails.clickChangeLink("VAT paid")
-    TotalVatPaid.verifyPageTitle(TotalVatPaid.pageTitle)
-    TotalVatPaid.submitTotalVatPaid("3000.99")
-
-    CheckVATAmount.verifyPageTitle(CheckVATAmount.pageTitle)
-    CheckVATAmount.continue()
-
-    TotalVatClaim.verifyPageTitle(TotalVatClaim.pageTitle)
-    TotalVatClaim.submitTotalVatClaim("4000.99")
-
-    CheckVATClaim.verifyPageTitle(CheckVATClaim.pageTitle)
-    CheckVATClaim.continue()
-    CheckYourImportDetails.verifyPageTitle(CheckYourImportDetails.pageTitle)
-  }
-
   def goToCheckYourImportDetails(): Unit = {
     logStep("I navigate to the Import CYA page")
     MakeEuvatClaim.navigateToPage("http://localhost:18501/file-eu-vat/import/check-your-answers")

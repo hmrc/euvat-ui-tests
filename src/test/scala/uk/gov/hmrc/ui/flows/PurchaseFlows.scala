@@ -473,31 +473,6 @@ trait PurchaseFlows extends FlowLogging {
     ChangeYourPurchaseDetails.saveAndContinue()
   }
 
-  def vatWarningsPurchaseJourney(): Unit = {
-    logStep("I check Purchase VAT amounts")
-    CheckYourPurchaseDetails.clickChangeLink("VAT claim")
-    TotalVatClaim.verifyPageTitle(TotalVatClaim.pageTitle)
-    TotalVatClaim.submitTotalVatClaim("3000.99")
-
-    CheckVATClaim.verifyPageTitle(CheckVATClaim.pageTitle)
-    CheckVATClaim.continue()
-    CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
-
-    CheckYourPurchaseDetails.clickChangeLink("VAT paid")
-    TotalVatPaid.verifyPageTitle(TotalVatPaid.pageTitle)
-    TotalVatPaid.submitTotalVatPaid("3000.99")
-
-    CheckVATAmount.verifyPageTitle(CheckVATAmount.pageTitle)
-    CheckVATAmount.continue()
-
-    TotalVatClaim.verifyPageTitle(TotalVatClaim.pageTitle)
-    TotalVatClaim.submitTotalVatClaim("4000.99")
-
-    CheckVATClaim.verifyPageTitle(CheckVATClaim.pageTitle)
-    CheckVATClaim.continue()
-    CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
-  }
-
   def goToCheckYourPurchaseDetails(): Unit = {
     logStep("I navigate to the Purchase CYA page")
     MakeEuvatClaim.navigateToPage("http://localhost:18501/file-eu-vat/purchase/check-your-answers")

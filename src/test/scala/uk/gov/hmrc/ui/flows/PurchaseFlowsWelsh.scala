@@ -41,12 +41,6 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     AddPurchaseImport.selectPurchaseOrImport("Purchase")
   }
 
-//  def addPurchaseFlow(): Unit = {
-//    logStep("I add a Purchase")
-//    AddPurchaseImport.verifyPageTitle(AddPurchaseImport.pageTitle)
-//    AddPurchaseImport.selectPurchaseOrImport("Purchase")
-//  }
-
   def addFoodPurchaseFlowWelsh(): Unit = {
     logStep("I add Purchase food type, subcode and subcategory")
     PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
@@ -110,30 +104,6 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     InvoiceItemDescription.clickLinkByPartialText("ENG")
     InvoiceItemDescription.submitItemDescription("Invoice Item Description")
   }
-
-//  def addFoodPurchaseType(): Unit = {
-//    logStep("I add food Purchase type")
-//    PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
-//    PurchaseType.selectPurchaseType("Food, drink and restaurant services")
-//  }
-
-//  def addOtherPurchaseType(): Unit = {
-//    logStep("I add Other Purchase type")
-//    PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
-//    PurchaseType.selectPurchaseType("Other")
-//  }
-
-//  def injectPurchaseDetailsAfterType(sharedId: String): String = {
-//    logStep("I inject Purchase details after adding Purchase type")
-//    CacheHelper.updateUserAnswers("purchaseDetailsAfterType.json", sharedId)
-//    sharedId
-//  }
-
-//  def injectPurchaseDetailsAfterTypeGermany(sharedId: String): String = {
-//    logStep("I inject Purchase details after adding Purchase type for Germany")
-//    CacheHelper.updateUserAnswers("purchaseDetailsAfterTypeGermany.json", sharedId)
-//    sharedId
-//  }
 
   def addStandardInvoiceFlowWelshFormat(): Unit = {
     logStep("I add Standard invoice")
@@ -387,27 +357,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     Currency.clickLinkByPartialText("ENG")
     Currency.selectCurrencyType("Euro")
   }
-
-//  def addPurchaseAmountFlow(): Unit = {
-//    logStep("I add Purchase VAT amounts")
-//    TotalPurchaseAmount.verifyPageTitle(TotalPurchaseAmount.pageTitle)
-//    TotalPurchaseAmount.submitTotalPurchaseAmount("1000.01")
-//
-//    TotalVatPaid.verifyPageTitle(TotalVatPaid.pageTitle)
-//    TotalVatPaid.submitTotalVatPaid("200.01")
-//
-//    TotalVatClaim.verifyPageTitle(TotalVatClaim.pageTitle)
-//    TotalVatClaim.submitTotalVatClaim("100.01")
-//
-//    CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
-//  }
-
-//  def savePurchase(): Unit = {
-//    logStep("I save Purchase details")
-//    CheckYourPurchaseDetails.saveAndContinue()
-//    //      PurchaseImportSummary.verifyPageTitle(PurchaseImportSummary.pageTitle("1")) // Only works for the database
-//  }
-
+  
   def summaryFlowYesWelsh(): Unit = {
     logStep("I select Yes on the Purchase Import Summary")
     PurchaseImportSummary.clickLinkByPartialText("CYM")
@@ -416,12 +366,6 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     PurchaseImportSummary.clickLinkByPartialText("ENG")
     PurchaseImportSummary.continueAsYes()
   }
-
-//  def changePurchaseSummaryFlow(itemText: String): Unit = {
-//    logStep("I change the Purchase from the Summary page")
-//    PurchaseImportSummary.clickActionLink(itemText, "Change")
-//    ChangeYourPurchaseDetails.verifyPageTitle(ChangeYourPurchaseDetails.pageTitle)
-//  }
 
   def addPurchaseAmountFlowWelshFormat(): Unit = {
     logStep("I add Purchase VAT amounts")
@@ -520,29 +464,6 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     //      WelshPageVerifier.verify("RA3.3", CheckYourPurchaseDetails, Some("required_RA3.3_check_your_purchase_details_welsh.png"))
     CheckYourPurchaseDetails.clickLinkByPartialText("ENG")
   }
-
-//  def goToCheckYourPurchaseDetails(): Unit = {
-//    logStep("I navigate to the Purchase CYA page")
-//    MakeEuvatClaim.navigateToPage("http://localhost:18501/file-eu-vat/purchase/check-your-answers")
-//    CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
-//  }
-
-//  def changeTaxIdDetails(): Unit = {
-//    logStep("I change tax details")
-//    // Change Supplier tax identifier
-//    CheckYourPurchaseDetails.clickChangeLink("Supplier tax identifier")
-//    SupplierTaxIDNumber.verifyPageTitle(SupplierTaxIDNumber.pageTitle)
-//    SupplierTaxIDNumber.submitSupplierTaxID("12345")
-//    CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
-//
-//    // Change Supplier tax numbers
-//    CheckYourPurchaseDetails.clickChangeLink("Supplier tax numbers")
-//    SupplierTaxNumbers.verifyPageTitle(SupplierTaxNumbers.pageTitle)
-//    SupplierTaxNumbers.selectTaxNumber("Vat Registration Number")
-//    VATRegistrationNumber.verifyPageTitle(VATRegistrationNumber.pageTitle)
-//    VATRegistrationNumber.submitVATRegistrationNumber("1234567890")
-//    CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
-//  }
 
   def deleteClaimFromSummaryWelsh(itemText: String): Unit = {
     logStep("I delete a Purchase or Import from the Summary page")
