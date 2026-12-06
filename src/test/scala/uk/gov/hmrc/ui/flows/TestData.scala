@@ -133,6 +133,18 @@ private def verifyIfEnabled(
 
 object TestData {
 
+  val requiredWelshPagesAustria: WelshVerificationConfig =
+    WelshVerificationConfig(
+      pagesToVerify = Set(
+        "RA1.1",
+        "RA2.1",
+        "RA2.2",
+        "RA2.3",
+        "RA2.4",
+        "RA1.2"
+      )
+    )
+    
   val requiredWelshPagesEstonia: WelshVerificationConfig =
     WelshVerificationConfig(
       pagesToVerify = Set(

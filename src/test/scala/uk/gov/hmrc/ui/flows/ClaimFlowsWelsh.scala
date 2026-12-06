@@ -63,6 +63,24 @@ trait ClaimFlowsWelsh extends FlowLogging {
     MakeEuvatClaim.clickLinkByText("Claim details")
   }
 
+  def addClaimDetailsWelshDuplicateDraft(data: ClaimData, config: WelshVerificationConfig): Unit = {
+    logStep("I add duplicate claim details")
+    EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
+    EUMemberState.clickLinkByPartialText("CYM")
+    EUMemberState.selectCountry(data.country)
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.1",
+      EUMemberState,
+      Set(
+        "refundingCountry.error.duplicate",
+        "refundingCountry.error.duplicate.summary"
+      ),
+      "required_RA2.1_eu_member_state_welsh.png"
+    )
+    EUMemberState.clickLinkByPartialText("ENG")
+  }
+  
   def addClaimDetailsWelsh(data: ClaimData, config: WelshVerificationConfig): Unit = {
     logStep("I add claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
