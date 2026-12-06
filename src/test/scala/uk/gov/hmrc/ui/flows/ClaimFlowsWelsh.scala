@@ -277,6 +277,85 @@ trait ClaimFlowsWelsh extends FlowLogging {
     AddThirdBusinessActivity.continue()
   }
 
+  def addClaimDetailsWelshLength(data: ClaimData): Unit = {
+    logStep("I add claim details")
+    EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
+    EUMemberState.selectCountry(data.country)
+
+    data.language.foreach { lang =>
+      Language.verifyPageTitle(Language.pageTitle)
+      Language.selectLanguage(lang)
+    }
+
+    RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
+    RefundPeriod.submitRefundPeriodUsingDynamicValidYear(data.fromMonth, data.toMonth)
+
+    ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
+    ContactDetails.clickLinkByPartialText("CYM")
+    //      Email 100 char, Telephone 20 char
+    ContactDetails.submitContactDetails(
+      "12345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012@test.com",
+      "123456789012345678901"
+    )
+    WelshPageVerifier.verifyOnly(
+      "RA2.4",
+      ContactDetails,
+      Set(
+        "contactDetails.error.email.maxLength",
+        "contactDetails.error.telephone.maxLength"
+      ),
+      Some("length_RA2.4_contact_details_welsh.png")
+    )
+    ContactDetails.clickLinkByPartialText("ENG")
+    ContactDetails.submitContactDetails(data.email, data.phone)
+
+    AddBusinessActivity.verifyPageTitle(AddBusinessActivity.pageTitle)
+    data.businessActivity match {
+      case Some(activity) =>
+        AddBusinessActivity.continueAsYes()
+        addBusinessActivityDetailsWelshLength(activity)
+      case None           =>
+        AddBusinessActivity.continueAsNo()
+    }
+  }
+
+  def addBusinessActivityDetailsWelshLength(activity: BusinessActivityData): Unit = {
+    logStep("I add business activity details")
+    SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
+    SecondBusinessActivity.clickLinkByPartialText("CYM")
+    SecondBusinessActivity.enterSecondBusinessActivityCode("12345")
+    //      WelshPageVerifier.verifyOnly(
+    //        "RA2.5.2",
+    //        SecondBusinessActivity,
+    //        Set(
+    //          "businessActivityCodeTwo.error.length"
+    //        ),
+    //        Some("length_RA2.5.2_second_business_activity_welsh.png")
+    //      )
+    SecondBusinessActivity.clickLinkByPartialText("ENG")
+    SecondBusinessActivity.enterSecondBusinessActivityCode(activity.secondSicCode)
+
+    AddSecondBusinessActivity.verifyPageTitle(AddSecondBusinessActivity.pageTitle)
+    AddSecondBusinessActivity.continueAsYes()
+
+    ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
+    ThirdBusinessActivity.clickLinkByPartialText("CYM")
+    ThirdBusinessActivity.enterThirdBusinessActivityCode("12345")
+    //      WelshPageVerifier.verifyOnly(
+    //        "RA2.5.3",
+    //        ThirdBusinessActivity,
+    //        Set(
+    //          "businessActivityCodeThree.error.length"
+    //        ),
+    //        Some("length_RA2.5.3_third_business_activity_welsh.png")
+    //      )
+    ThirdBusinessActivity.clickLinkByPartialText("ENG")
+    ThirdBusinessActivity.enterThirdBusinessActivityCode(activity.thirdSicCode)
+
+    AddThirdBusinessActivity.verifyPageTitle(AddThirdBusinessActivity.pageTitle)
+    AddThirdBusinessActivity.continue()
+  }
+
   def checkClaimDetailsWelsh(): Unit = {
     logStep("I check claim details")
     CheckYourClaimDetails.verifyPageTitle(CheckYourClaimDetails.pageTitle)

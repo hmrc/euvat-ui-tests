@@ -92,6 +92,25 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     CheckPurchaseDetails.continue()
   }
 
+  def addOtherPurchaseFlowWelshLength(): Unit = {
+    logStep("I add Purchase Other type, subcode and Invoice description")
+    PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
+    PurchaseType.selectPurchaseType("Other")
+
+    PurchaseSubcodeOther.verifyPageTitle(PurchaseSubcodeOther.pageTitle)
+    PurchaseSubcodeOther.selectSubcategoryOther("None of these - give more details")
+
+    InvoiceItemDescription.verifyPageTitle(InvoiceItemDescription.pageTitle)
+    InvoiceItemDescription.clickLinkByPartialText("CYM")
+    //      255 char
+    InvoiceItemDescription.submitItemDescription(
+      "1234561234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890"
+    )
+    //      WelshPageVerifier.verify("RA3.3", InvoiceItemDescription, Some("length_RA3.3_invoice_item_description_welsh.png"))
+    InvoiceItemDescription.clickLinkByPartialText("ENG")
+    InvoiceItemDescription.submitItemDescription("Invoice Item Description")
+  }
+
 //  def addFoodPurchaseType(): Unit = {
 //    logStep("I add food Purchase type")
 //    PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
@@ -146,6 +165,49 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     //      WelshPageVerifier.verify("RA2.10", VATRegistrationNumber, Some("format_RA2.10_vat_registration_number_welsh.png"))
     VATRegistrationNumber.clickLinkByPartialText("ENG")
     VATRegistrationNumber.submitVATRegistrationNumber("EE0000000112")
+  }
+
+  def addStandardInvoiceFlowWelshLength(): Unit = {
+    InvoiceType.verifyPageTitle(InvoiceType.pageTitle)
+    InvoiceType.selectInvoiceType("Standard invoice")
+
+    InvoiceNumber.verifyPageTitle(InvoiceNumber.pageTitle)
+    InvoiceNumber.clickLinkByPartialText("CYM")
+    //      30 char
+    InvoiceNumber.submitInvoiceNumber("12345678901234567890123456789012345678901")
+    //      WelshPageVerifier.verify("RA2.6", InvoiceNumber, Some("length_RA2.6_invoice_number_welsh.png"))
+    InvoiceNumber.clickLinkByPartialText("ENG")
+    InvoiceNumber.submitInvoiceNumber("1234567890")
+
+    InvoiceDate.verifyPageTitle(InvoiceDate.pageTitle)
+    InvoiceDate.submitInvoiceDate("08", "12", "2025")
+
+    SupplierName.verifyPageTitle(SupplierName.pageTitle)
+    SupplierName.clickLinkByPartialText("CYM")
+    //      35 char
+    SupplierName.submitSupplierName("123456789012345678901234567890123456")
+    //      WelshPageVerifier.verify("RA2.8", SupplierName, Some("length_RA2.8_supplier_name_welsh.png"))
+    SupplierName.clickLinkByPartialText("ENG")
+    SupplierName.submitSupplierName("Test Supplier Name")
+
+    SupplierAddress.verifyPageTitle(SupplierAddress.pageTitle)
+    SupplierAddress.clickLinkByPartialText("CYM")
+    SupplierAddress.submitSupplierAddress(
+      "123456789012345678901234567890123456",
+      "123456789012345678901234567890123456",
+      "123456789012345678901234567890123456"
+    )
+    //      WelshPageVerifier.verify("RA2.9", SupplierAddress, Some("length_RA2.9_supplier_address_welsh.png"))
+    SupplierAddress.clickLinkByPartialText("ENG")
+    SupplierAddress.submitSupplierAddress("Test address one", "Test address two", "Test address three")
+
+    VATRegistrationNumber.verifyPageTitle(VATRegistrationNumber.pageTitle)
+    VATRegistrationNumber.clickLinkByPartialText("CYM")
+    //      12 char
+    VATRegistrationNumber.submitVATRegistrationNumber("EE00000000013")
+    //      WelshPageVerifier.verify("RA2.10", VATRegistrationNumber, Some("length_RA2.10_vat_registration_number_welsh.png"))
+    VATRegistrationNumber.clickLinkByPartialText("ENG")
+    VATRegistrationNumber.submitVATRegistrationNumber("EE0000000012")
   }
 
   def duplicateVRNFlowWelsh(): Unit = {
@@ -237,6 +299,37 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     //      )
     SupplierTaxIDNumber.clickLinkByPartialText("ENG")
     SupplierTaxIDNumber.submitSupplierTaxID("TID-1")
+  }
+
+  def addSimplifiedInvoiceFlowWelshLength(): Unit = {
+    logStep("I add Simplified invoice")
+    InvoiceType.verifyPageTitle(InvoiceType.pageTitle)
+    InvoiceType.selectInvoiceType("Simplified invoice")
+    InvoiceNumber.verifyPageTitle(InvoiceNumber.pageTitle)
+    InvoiceNumber.submitInvoiceNumber("1234567890")
+    InvoiceDate.verifyPageTitle(InvoiceDate.pageTitle)
+    InvoiceDate.submitInvoiceDate("08", "12", "2025")
+    SupplierName.verifyPageTitle(SupplierName.pageTitle)
+    SupplierName.submitSupplierName("Test Supplier Name")
+    SupplierAddress.verifyPageTitle(SupplierAddress.pageTitle)
+    SupplierAddress.submitSupplierAddress("Test address one", "Test address two", "Test address three")
+    SupplierTaxNumbers.verifyPageTitle(SupplierTaxNumbers.pageTitle)
+    SupplierTaxNumbers.selectTaxNumber("Tax ID Number")
+
+    SupplierTaxIDNumber.verifyPageTitle(SupplierTaxIDNumber.pageTitle)
+    SupplierTaxIDNumber.clickLinkByPartialText("CYM")
+    //      20 char
+    SupplierTaxIDNumber.submitSupplierTaxID("123456789012345678901")
+    //      WelshPageVerifier.verifyOnly(
+    //        "RA8.1.2",
+    //        SupplierTaxIDNumber,
+    //        Set(
+    //          "supplierTaxIDNumber.error.length"
+    //        ),
+    //        Some("length_RA8.1.2_supplier_tax_id_number_welsh.png")
+    //      )
+    SupplierTaxIDNumber.clickLinkByPartialText("ENG")
+    SupplierTaxIDNumber.submitSupplierTaxID("TID1234567890")
   }
 
   def duplicateTIDFlowWelsh(): Unit = {
@@ -350,6 +443,32 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     TotalVatClaim.clickLinkByPartialText("CYM")
     TotalVatClaim.submitTotalVatClaim("!£$%^&*()_")
     //      WelshPageVerifier.verify("RA3.4", TotalVatClaim, Some("format_RA3.4_total_vat_claim_welsh.png"))
+    TotalVatClaim.clickLinkByPartialText("ENG")
+    TotalVatClaim.submitTotalVatClaim("100.01")
+
+    CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
+  }
+
+  def addPurchaseAmountFlowWelshLength(): Unit = {
+    logStep("I add Purchase VAT amounts")
+    TotalPurchaseAmount.verifyPageTitle(TotalPurchaseAmount.pageTitle)
+    TotalPurchaseAmount.clickLinkByPartialText("CYM")
+    TotalPurchaseAmount.submitTotalPurchaseAmount("9999999999.99")
+    //      WelshPageVerifier.verify("RA3.2", TotalPurchaseAmount, Some("length_RA3.2_total_purchase_amount_welsh.png"))
+    TotalPurchaseAmount.clickLinkByPartialText("ENG")
+    TotalPurchaseAmount.submitTotalPurchaseAmount("1000.01")
+
+    TotalVatPaid.verifyPageTitle(TotalVatPaid.pageTitle)
+    TotalVatPaid.clickLinkByPartialText("CYM")
+    TotalVatPaid.submitTotalVatPaid("9999999999.99")
+    //      WelshPageVerifier.verify("RA3.3", TotalVatPaid, Some("length_RA3.3_total_vat_paid_welsh.png"))
+    TotalVatPaid.clickLinkByPartialText("ENG")
+    TotalVatPaid.submitTotalVatPaid("200.01")
+
+    TotalVatClaim.verifyPageTitle(TotalVatClaim.pageTitle)
+    TotalVatClaim.clickLinkByPartialText("CYM")
+    TotalVatClaim.submitTotalVatClaim("9999999999.99")
+    //      WelshPageVerifier.verify("RA3.4", TotalVatClaim, Some("length_RA3.4_total_vat_claim_welsh.png"))
     TotalVatClaim.clickLinkByPartialText("ENG")
     TotalVatClaim.submitTotalVatClaim("100.01")
 

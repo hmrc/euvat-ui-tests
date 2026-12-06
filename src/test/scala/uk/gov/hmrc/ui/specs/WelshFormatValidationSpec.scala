@@ -76,7 +76,7 @@ class WelshFormatValidationSpec
       clickSignOut(Driver.instance)
     }
 
-    Scenario("02 - Validate Welsh content for Germany - Incorrect format", Welsh, WIP) {
+    Scenario("02 - Validate Welsh content for Germany - Incorrect format", Welsh) {
       loginAndOpenClaim("999900001")
       addClaimDetails(germanyClaim)
       saveClaimDetails()
