@@ -124,23 +124,6 @@ private def verifyIfEnabled(
   if (config.pagesToVerify.contains(sheetName))
     WelshPageVerifier.verify(sheetName, page, Some(screenshot))
 
-  val estoniaRequiredWelshChecks: WelshCheckConfig =
-    WelshCheckConfig(
-      pagesToVerify = Set(
-        "RA1.1",
-        "RA2.1",
-        "RA2.2",
-        "RA2.3",
-        "RA2.4",
-        "RA1.2"
-      )
-    )
-
-  val germanyRequiredWelshChecks: WelshCheckConfig =
-    WelshCheckConfig(
-      pagesToVerify = Set.empty
-    )
-
 object TestData {
 
   val supportingDocumentsYes: SupportingDocumentsData =

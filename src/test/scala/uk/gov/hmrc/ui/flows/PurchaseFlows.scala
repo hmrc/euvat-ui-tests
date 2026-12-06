@@ -38,16 +38,17 @@ trait PurchaseFlows extends FlowLogging {
     AddPurchaseImport.selectPurchaseOrImport("Purchase")
   }
 
-  def addFoodPurchaseFlow(): Unit = {
+  def addFoodPurchaseFlow(data: ClaimData): Unit = {
     logStep("I add Purchase food type, subcode and subcategory")
     PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
     PurchaseType.selectPurchaseType("Food, drink and restaurant services")
 
-    PurchaseSubcodeFood.verifyPageTitle(PurchaseSubcodeFood.pageTitle)
-    PurchaseSubcodeFood.selectFoodCostType("Food and drink from hotels")
-
-    PurchaseSubcategoryFood.verifyPageTitle(PurchaseSubcategoryFood.pageTitle)
-    PurchaseSubcategoryFood.selectWhoFoodFor("The taxable person")
+    if (!data.country.equalsIgnoreCase("Croatia")) {
+      PurchaseSubcodeFood.verifyPageTitle(PurchaseSubcodeFood.pageTitle)
+      PurchaseSubcodeFood.selectFoodCostType("Food and drink from hotels")
+      PurchaseSubcategoryFood.verifyPageTitle(PurchaseSubcategoryFood.pageTitle)
+      PurchaseSubcategoryFood.selectWhoFoodFor("The taxable person")
+    }
   }
 
   def addOtherPurchaseFlow(): Unit = {

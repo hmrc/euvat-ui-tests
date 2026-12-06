@@ -66,15 +66,7 @@ class WelshLengthValidationSpec
     Scenario("01 - Validate Welsh content", Welsh) {
       loginAndOpenClaim("999900001")
 
-      EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
-      EUMemberState.selectCountry("Estonia")
-
-      Language.verifyPageTitle(Language.pageTitle)
-      Language.selectLanguage("Estonian")
-
-      RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
-      RefundPeriod.submitRefundPeriodUsingDynamicValidYear("01", "03")
-
+      addClaimDetailsWelshFormat(estoniaClaim)
       ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
       ContactDetails.clickLinkByPartialText("CYM")
 //      Email 100 char, Telephone 20 char

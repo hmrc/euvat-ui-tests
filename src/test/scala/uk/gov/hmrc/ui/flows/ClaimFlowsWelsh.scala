@@ -18,7 +18,7 @@ package uk.gov.hmrc.ui.flows
 
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.{RefundPeriod, *}
-import uk.gov.hmrc.ui.utils.{CacheHelper, FlowLogging, WelshPageVerifier}
+import uk.gov.hmrc.ui.utils.{FlowLogging, WelshPageVerifier}
 
 trait ClaimFlowsWelsh extends FlowLogging {
 
@@ -27,7 +27,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
     AuthorityWizard.login("Organisation", vrn)
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
     ClaimAnEUVATRefund.clickLinkByPartialText("CYM")
-    //WelshPageVerifier.verify("AA1.0", ClaimAnEUVATRefund, Some("required_AA1.0_claim_an_eu_vat_refund_welsh.png"))
+    // WelshPageVerifier.verify("AA1.0", ClaimAnEUVATRefund, Some("required_AA1.0_claim_an_eu_vat_refund_welsh.png"))
     ClaimAnEUVATRefund.clickLinkByPartialText("ENG")
     ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
 
@@ -137,7 +137,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
     AddBusinessActivity.continue()
     //      WelshPageVerifier.verify("RA", AddBusinessActivity, Some("required_RA_add_business_activity_welsh.png"))
     AddBusinessActivity.clickLinkByPartialText("ENG")
-    
+
     data.businessActivity match {
       case Some(activity) =>
         AddBusinessActivity.continueAsYes()
@@ -177,6 +177,106 @@ trait ClaimFlowsWelsh extends FlowLogging {
     AddThirdBusinessActivity.continue()
   }
 
+  def addClaimDetailsWelshFormat(data: ClaimData): Unit = {
+    logStep("I add claim details")
+    EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
+    EUMemberState.clickLinkByPartialText("CYM")
+    EUMemberState.selectCountry("!£$%^&*()_")
+    WelshPageVerifier.verifyOnly(
+      "RA2.1",
+      EUMemberState,
+      Set(
+        "refundingCountry.error.invalid.summary"
+      ),
+      Some("format_RA2.1_eu_member_state_welsh.png")
+    )
+    EUMemberState.clickLinkByPartialText("ENG")
+    EUMemberState.selectCountry(data.country)
+
+    data.language.foreach { lang =>
+      Language.verifyPageTitle(Language.pageTitle)
+      Language.selectLanguage(lang)
+    }
+
+    RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
+    RefundPeriod.clickLinkByPartialText("CYM")
+    RefundPeriod.submitRefundPeriodUsingDynamicValidYear("x", "x")
+    WelshPageVerifier.verifyOnly(
+      "RA2.3",
+      RefundPeriod,
+      Set(
+        "refundPeriod.start.error.invalidDateFormat",
+        "refundPeriod.end.error.invalidDateFormat"
+      ),
+      Some("format_RA2.3_refund_period_welsh.png")
+    )
+    RefundPeriod.clickLinkByPartialText("ENG")
+    RefundPeriod.submitRefundPeriodUsingDynamicValidYear(data.fromMonth, data.toMonth)
+
+    ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
+    ContactDetails.clickLinkByPartialText("CYM")
+    ContactDetails.submitContactDetails("!£$%^&*()_", "!£$%^&*()_")
+    WelshPageVerifier.verifyOnly(
+      "RA2.4",
+      ContactDetails,
+      Set(
+        "contactDetails.error.email.invalidFormat",
+        "contactDetails.error.telephone.format"
+      ),
+      Some("format_RA2.4_contact_details_welsh.png")
+    )
+    ContactDetails.clickLinkByPartialText("ENG")
+    ContactDetails.submitContactDetails(data.email, data.phone)
+
+    AddBusinessActivity.verifyPageTitle(AddBusinessActivity.pageTitle)
+    data.businessActivity match {
+      case Some(activity) =>
+        AddBusinessActivity.continueAsYes()
+        addBusinessActivityDetailsWelshFormat(activity)
+      case None           =>
+        AddBusinessActivity.continueAsNo()
+    }
+  }
+
+  def addBusinessActivityDetailsWelshFormat(activity: BusinessActivityData): Unit = {
+    logStep("I add business activity details")
+    SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
+    SecondBusinessActivity.clickLinkByPartialText("CYM")
+    SecondBusinessActivity.enterSecondBusinessActivityCode("!£$%")
+    //      WelshPageVerifier.verifyOnly(
+    //        "RA2.5.2",
+    //        SecondBusinessActivity,
+    //        Set(
+    //          "businessActivityCodeTwo.error.invalid",
+    //          "businessActivityCodeTwo.error.invalid.summary"
+    //        ),
+    //        Some("format_RA2.5.2_second_business_activity_welsh.png")
+    //      )
+    SecondBusinessActivity.clickLinkByPartialText("ENG")
+    SecondBusinessActivity.enterSecondBusinessActivityCode(activity.secondSicCode)
+
+    AddSecondBusinessActivity.verifyPageTitle(AddSecondBusinessActivity.pageTitle)
+    AddSecondBusinessActivity.continueAsYes()
+
+    ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
+    ThirdBusinessActivity.clickLinkByPartialText("CYM")
+    ThirdBusinessActivity.enterThirdBusinessActivityCode("!£$%")
+    //      WelshPageVerifier.verifyOnly(
+    //        "RA2.5.3",
+    //        ThirdBusinessActivity,
+    //        Set(
+    //          "businessActivityCodeThree.error.invalid",
+    //          "businessActivityCodeThree.error.invalid.summary"
+    //        ),
+    //        Some("format_RA2.5.3_third_business_activity_welsh.png")
+    //      )
+    ThirdBusinessActivity.clickLinkByPartialText("ENG")
+    ThirdBusinessActivity.enterThirdBusinessActivityCode(activity.thirdSicCode)
+
+    AddThirdBusinessActivity.verifyPageTitle(AddThirdBusinessActivity.pageTitle)
+    AddThirdBusinessActivity.continue()
+  }
+
   def checkClaimDetailsWelsh(): Unit = {
     logStep("I check claim details")
     CheckYourClaimDetails.verifyPageTitle(CheckYourClaimDetails.pageTitle)
@@ -196,57 +296,6 @@ trait ClaimFlowsWelsh extends FlowLogging {
       Some("required_RA1.2_make_euvat_claim_welsh.png")
     )
     MakeEuvatClaim.clickLinkByPartialText("ENG")
-  }
-
-  def changeClaimDetailsAfterSave(): Unit = {
-    logStep("I change claim details after saving to database")
-    MakeEuvatClaim.clickLinkByText("Claim details")
-    ClaimDetails.verifyPageTitle(ClaimDetails.pageTitle)
-    
-
-    //      Change SIC Codes
-    ClaimDetails.clickChangeLink("View first SIC code")
-    AddThirdBusinessActivity.verifyPageTitle(AddThirdBusinessActivity.pageTitle)
-    AddThirdBusinessActivity.clickLink("Change Third SIC code")
-    ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
-    ThirdBusinessActivity.enterThirdBusinessActivityCode("5555")
-    AddThirdBusinessActivity.verifyPageTitle(AddThirdBusinessActivity.pageTitle)
-
-    AddThirdBusinessActivity.clickLink("Change Second SIC code")
-    SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
-    SecondBusinessActivity.enterSecondBusinessActivityCode("4444")
-    AddThirdBusinessActivity.verifyPageTitle(AddThirdBusinessActivity.pageTitle)
-    AddThirdBusinessActivity.continue()
-    ClaimDetails.verifyPageTitle(ClaimDetails.pageTitle)
-  }
-
-  def changeClaimDetailsAddSicCodesAfterSave(): Unit = {
-    logStep("I add business activities after saving to database")
-    MakeEuvatClaim.clickLinkByText("Claim details")
-    ClaimDetails.verifyPageTitle(ClaimDetails.pageTitle)
-
-    ClaimDetails.clickChangeLink("Phone number")
-    ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
-    ContactDetails.submitContactDetails("germany-update@test.com", "")
-    ClaimDetails.verifyPageTitle(ClaimDetails.pageTitle)
-
-    ClaimDetails.clickChangeLink("View first SIC code")
-    AddBusinessActivity.verifyPageTitle(AddBusinessActivity.pageTitle)
-    AddBusinessActivity.continueAsYes()
-
-    SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
-    SecondBusinessActivity.enterSecondBusinessActivityCode("2222")
-    AddSecondBusinessActivity.verifyPageTitle(AddSecondBusinessActivity.pageTitle)
-    AddSecondBusinessActivity.continueAsYes()
-
-    ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
-    ThirdBusinessActivity.enterThirdBusinessActivityCode("3333")
-    AddThirdBusinessActivity.verifyPageTitle(AddThirdBusinessActivity.pageTitle)
-    AddThirdBusinessActivity.continue()
-
-    ClaimDetails.verifyPageTitle(ClaimDetails.pageTitle)
-    ClaimDetails.saveAndContinue()
-    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
   }
 
   def changeClaimDetailsRemoveSicCodesAfterSaveWelsh(): Unit = {
@@ -283,65 +332,6 @@ trait ClaimFlowsWelsh extends FlowLogging {
     ClaimDetails.verifyPageTitle(ClaimDetails.pageTitle)
     ClaimDetails.saveAndContinue()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-  }
-
-  def addClaimDetailsErrors(data: ClaimData): Unit = {
-    logStep("I add member state for refund period validation")
-    MakeEuvatClaim.clickLinkByText("Claim details")
-    EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
-    EUMemberState.selectCountry(data.country)
-
-    data.language.foreach { lang =>
-      Language.verifyPageTitle(Language.pageTitle)
-      Language.selectLanguage(lang)
-    }
-
-    RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
-  }
-
-  def loginAndInjectClaimDetails(vrn: String): String = {
-    logStep("I login and inject claim details")
-    val sharedId = AuthorityWizard.login("Organisation", vrn)
-    ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-    CacheHelper.submitUserAnswers("claimDetails.json", sharedId)
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
-    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-    sharedId
-  }
-
-  def loginAndInjectClaimDetailsGermany(vrn: String): String = {
-    logStep("I login and inject claim details for Germany")
-    val sharedId = AuthorityWizard.login("Organisation", vrn)
-    ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-    CacheHelper.submitUserAnswers("claimDetailsGermany.json", sharedId)
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
-    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-    sharedId
-  }
-
-  def goToCheckYourClaimDetails(): Unit = {
-    logStep("I navigate to claim details CYA")
-    MakeEuvatClaim.navigateToPage("http://localhost:18501/file-eu-vat/claim-details/check-your-answers")
-    CheckYourClaimDetails.verifyPageTitle(CheckYourClaimDetails.pageTitle)
-  }
-
-  def deleteClaimFromClaimDetails(): Unit = {
-    logStep("I delete a claim from Claim details CYA")
-    MakeEuvatClaim.clickLinkByText("Claim details")
-    ClaimDetails.verifyPageTitle(ClaimDetails.pageTitle)
-    ClaimDetails.clickChangeLink("EU member state")
-    CannotChangeEUMemberState.verifyPageTitle(CannotChangeEUMemberState.pageTitle)
-    CannotChangeEUMemberState.continueAsYes()
-    ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-  }
-
-  def deleteClaimFromMakeClaim(): Unit = {
-    logStep("I delete application from Make a claim page")
-    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-    MakeEuvatClaim.clickLinkByText("Delete this claim")
-    DeleteClaim.verifyPageTitle(DeleteClaim.pageTitle)
-    DeleteClaim.continueAsYes()
-    ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
   }
 
 }
