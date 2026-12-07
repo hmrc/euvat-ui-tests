@@ -42,29 +42,31 @@ trait SupportingDocumentsFlows extends FlowLogging {
       YourFile.inputAdditionalInfo("Test input additional information")
       YourFile.continueAfterFileUploaded()
 
-      //    This needs to uncomment after integration of RA6.2 & RA6.3 screens is in place
-      //      logStep("I view uploaded supporting documents")
-      //      UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
-      //      UploadedFiles.clickUploadFileCTA()
-      //      UploadFile.verifyPageTitle(UploadFile.pageTitle)
-      //      logStep("User selects a file to upload")
-      //      UploadFile.selectFile("filesForUpload/invoice.pdf")
-      //      UploadFile.continue()
-      //      YourFile.verifyPageTitle(YourFile.pageTitle)
-      //      YourFile.continueAfterFileUploaded()
+      logStep("I view uploaded supporting documents")
+      UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
+      UploadedFiles.clickUploadFileCTA()
+      UploadFile.verifyPageTitle(UploadFile.pageTitle)
+      logStep("User selects a file to upload")
+      UploadFile.selectFile("filesForUpload/invoice.pdf")
+      UploadFile.continue()
+      YourFile.verifyPageTitle(YourFile.pageTitle)
+      YourFile.continueAfterFileUploaded()
+      UploadedFiles.continue()
     } else {
       AnySupportingDocuments.continueAsNo()
-      MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     }
+    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
   }
 
-  // def removeSupportingDocuments(): Unit = {
-  // logStep("I remove an uploaded supporting document")
-  // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
-  // UploadedFiles.clickRemoveLink("invoice.pdf")
-  // DeleteSupportingDocuments.verifyPageTitle(DeleteSupportingDocuments.pageTitle)
-  // DeleteSupportingDocuments.continueAsYes()
-  // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
-  // UploadedFiles.continue()
-  // }
+  def removeSupportingDocuments(): Unit = {
+    logStep("I remove an uploaded supporting document")
+    MakeEuvatClaim.clickLinkByText("Supporting documents")
+    UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
+    UploadedFiles.clickRemoveLink("invoice.pdf")
+    DeleteSupportingDocuments.verifyPageTitle(DeleteSupportingDocuments.pageTitle)
+    DeleteSupportingDocuments.continueAsYes()
+    UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
+    UploadedFiles.continue()
+    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
+  }
 }

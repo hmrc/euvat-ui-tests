@@ -87,9 +87,9 @@ class CreateE2ERefundSpec
 
       startSupportingDocumentsFlow()
       addSupportingDocuments(supportingDocumentsYes)
-      // removeSupportingDocuments()
+      removeSupportingDocuments()
 
-      //      startSubmissionFlow() // To be enabled after Supporting Documents is complete
+      startSubmissionFlow()
       clickSignOut(Driver.instance)
     }
 
