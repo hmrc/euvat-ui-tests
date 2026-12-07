@@ -63,7 +63,7 @@ class WelshEmptyValidationSpec
 
   Feature("Validate Welsh content") {
 
-    Scenario("01 - Validate Welsh content - Required content", Welsh, WIP) {
+    Scenario("01 - Validate Welsh content - Required content", Welsh) {
       loginAndOpenClaimWelsh("999900001", requiredWelshPagesEstonia)
       addClaimDetailsWelsh(estoniaClaim, requiredWelshPagesEstonia)
       checkClaimDetailsWelsh(requiredWelshPagesEstonia)

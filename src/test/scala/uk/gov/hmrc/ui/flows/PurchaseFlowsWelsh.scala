@@ -32,17 +32,6 @@ trait PurchaseFlowsWelsh extends FlowLogging {
     if (config.shouldVerify(sheetName))
       WelshPageVerifier.verify(sheetName, page, Some(screenshot))
 
-  private def verifyWelshOnlyIfListed(
-    config: WelshVerificationConfig,
-    sheetName: String,
-    page: BasePage,
-    keys: Set[String],
-    screenshot: String,
-    includePageChrome: Boolean = true
-  ): Unit =
-    if (config.shouldVerify(sheetName))
-      WelshPageVerifier.verifyOnly(sheetName, page, keys, Some(screenshot), includePageChrome)
-
   def startPurchaseFlowWelsh(config: WelshVerificationConfig): Unit = {
     logStep("I start a Purchase")
     MakeEuvatClaim.clickLinkByText("Purchases and imports")

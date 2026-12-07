@@ -22,7 +22,8 @@ object ImportType extends BasePage {
 
   override def pageUrl: String = "import/category"
 
-  override def pageTitle: String = "Import details - EU VAT - GOV.UK" // whatever the English title is
+  override def pageTitle: String =
+    "Which category best describes the item on your import document? - EU VAT - GOV.UK" // whatever the English title is
   def pageTitleWelsh: String     = "Manylion y mewnforio - TAW yr UE - GOV.UK" // use actual Welsh title
 
   val rdoFuel      = "#value_0"
