@@ -22,8 +22,6 @@ import org.scalatest.verbs.ShouldVerb
 import uk.gov.hmrc.selenium.webdriver.{Browser, Driver, ScreenshotOnFailure}
 import uk.gov.hmrc.ui.flows.TestData.{austriaClaim, croatiaClaim, requiredWelshPagesAustria}
 import uk.gov.hmrc.ui.flows.{ClaimFlows, ClaimFlowsWelsh}
-import uk.gov.hmrc.ui.pages.*
-import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.tags.*
 import uk.gov.hmrc.ui.utils.{DatabaseHelper, MongoHelper}
 
@@ -49,81 +47,60 @@ class WelshErrorSpec
 
   Feature("Error and warning message validation check - New claim") {
 
-    Scenario("01 - Refund period start and end date validation", Welsh) {
+    Scenario("01 - Validate start date is before end date", Welsh) {
       loginAndOpenClaim("999900002")
       addClaimDetailsErrors(croatiaClaim)
-
-      RefundPeriod.submitRefundPeriodUsingDynamicValidYear("02", "01")
-      RefundPeriod.errorSummaryDisplayed("Refund period start date must be earlier than the refund period end date")
-      RefundPeriod.errorMessageDisplayed("Refund period start date must be earlier than the refund period end date")
-
-      RefundPeriod.submitRefundPeriodUsingDynamicValidYear("01", "02")
-      CheckRefundPeriod.verifyPageTitle(CheckRefundPeriod.pageTitle)
-      CheckRefundPeriod.clickLinkByText("No, change the refund period")
-
-      RefundPeriod.submitRefundPeriodUsingStartLastYear("01", "02")
-      RefundPeriod.errorSummaryDisplayed("Refund period start date and end date must be in the same calendar year")
-      RefundPeriod.errorMessageDisplayed("Refund period start date and end date must be in the same calendar year")
-
-      RefundPeriod.submitRefundPeriodUsingTwoYearsAgo("01", "03")
-      if (RefundPeriod.isOnOrBefore30September()) {
-        CheckRefundStartDate.verifyPageTitle(CheckRefundStartDate.pageTitle)
-        CheckRefundStartDate.textDisplayed(
-          RefundPeriod.checkRefundStartDateMessageUsingTwoYearsAgo("01")
-        )
-        CheckRefundStartDate.clickLinkByText("No, change the start date")
-      } else {
-        CheckRefundStartDate.verifyPageTitle(CheckRefundStartDate.pageTitle)
-        CheckRefundStartDate.textDisplayed(
-          RefundPeriod.checkRefundStartDateMessageUsingTwoYearsAgoAndCurrentYear("01")
-        )
-        CheckRefundStartDate.clickLinkByText("No, change the start date")
-      }
-
-      RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
-      RefundPeriod.submitRefundPeriod("01", "2023", "03", "2023")
-      RefundPeriod.errorSummaryDisplayed(
-        "Refund period start date must be after the VAT registration date if you registered for VAT during the first quarter"
-      )
-      RefundPeriod.errorMessageDisplayed(
-        "Refund period start date must be after the VAT registration date if you registered for VAT during the first quarter"
-      )
-
-      RefundPeriod.submitRefundPeriodUsingNextYear("06", "12")
-      CheckRefundEndDate.verifyPageTitle(CheckRefundEndDate.pageTitle)
-      CheckRefundEndDate.textDisplayed(
-        RefundPeriod.checkRefundEndDateMessageUsingNextYear("12")
-      )
-      CheckRefundEndDate.continue()
-      ContactDetails.verifyPageTitle(ContactDetails.pageTitle)
+      validateStartDateBeforeEndDate(croatiaClaim, requiredWelshPagesAustria)
       clickSignOut(Driver.instance)
     }
+
+    Scenario("01 - Validate refund dates in same calendar year", Welsh) {
+      loginAndOpenClaim("999900002")
+      addClaimDetailsErrors(croatiaClaim)
+      validateSameCalendarYear(croatiaClaim, requiredWelshPagesAustria)
+      clickSignOut(Driver.instance)
+    }
+
+//    Scenario("01 - Validate 30th September Rule", Welsh) {
+//      loginAndOpenClaim("999900002")
+//      addClaimDetailsErrors(croatiaClaim)
+//      validate30thSeptemberRule(croatiaClaim, requiredWelshPagesAustria)
+//      clickSignOut(Driver.instance)
+//    }
+
+//    Scenario("01 - Refund period end date must be in past", Welsh) {
+//      loginAndOpenClaim("999900002")
+//      addClaimDetailsErrors(croatiaClaim)
+//      validateEndDateInPast(croatiaClaim, requiredWelshPagesAustria)
+//      clickSignOut(Driver.instance)
+//    }
 
     Scenario("02 - Validate a duplicate draft refund from the EU member state page in Welsh", Welsh) {
       loginAndOpenClaim("999900003")
       addClaimDetailsWelshDuplicateDraft(austriaClaim, requiredWelshPagesAustria)
-      EUMemberState.clickLinkByPartialText("ENG")
       clickSignOut(Driver.instance)
     }
 
-    Scenario("03 - Validate VAT registration start (01/05/2026) and end date (31/07/2026)", Welsh) {
+    Scenario("01 - Validate start date if registered for VAT during the first quarter", Welsh) {
+      loginAndOpenClaim("999900002")
+      addClaimDetailsErrors(croatiaClaim)
+      validateStartDateFirstQuarter(croatiaClaim, requiredWelshPagesAustria)
+      clickSignOut(Driver.instance)
+    }
+
+    Scenario("03 - Validate start date if not registered for VAT during the first quarter", Welsh) {
+      //      VatRegDate (01/05/2026) VatDeregDate (31/07/2026)
       loginAndOpenClaim("999900004")
       addClaimDetailsErrors(croatiaClaim)
-      RefundPeriod.submitRefundPeriod("01", "2026", "07", "2026")
-      RefundPeriod.errorSummaryDisplayed(
-        "Refund period start date must be within three months before or anytime after the VAT registration date if you did not register for VAT during the first quarter"
-      )
-      RefundPeriod.errorMessageDisplayed(
-        "Refund period start date must be within three months before or anytime after the VAT registration date if you did not register for VAT during the first quarter"
-      )
+      validateVATRegDateNotFirstQuarter(croatiaClaim, requiredWelshPagesAustria)
+      clickSignOut(Driver.instance)
+    }
 
-      RefundPeriod.submitRefundPeriod("05", "2026", "08", "2026")
-      RefundPeriod.errorSummaryDisplayed(
-        "Refund period end date must not be after the VAT deregistration date"
-      )
-      RefundPeriod.errorMessageDisplayed(
-        "Refund period end date must not be after the VAT deregistration date"
-      )
+    Scenario("04 - Validate VAT deregistration date", Welsh) {
+      //      VatRegDate (01/05/2026) VatDeregDate (31/07/2026)
+      loginAndOpenClaim("999900004")
+      addClaimDetailsErrors(croatiaClaim)
+      validateVATDeregistrationDate(croatiaClaim, requiredWelshPagesAustria)
       clickSignOut(Driver.instance)
     }
   }

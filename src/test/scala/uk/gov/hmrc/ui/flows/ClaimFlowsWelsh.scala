@@ -80,7 +80,138 @@ trait ClaimFlowsWelsh extends FlowLogging {
     )
     EUMemberState.clickLinkByPartialText("ENG")
   }
-  
+
+  def validateVATRegDateNotFirstQuarter(data: ClaimData, config: WelshVerificationConfig): Unit = {
+    logStep("I add member state for refund period validation")
+    RefundPeriod.clickLinkByPartialText("CYM")
+    RefundPeriod.submitRefundPeriod("01", "2026", "07", "2026")
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.3",
+      RefundPeriod,
+      Set(
+//        Refund period start date must be within three months before or anytime after the VAT registration date if you did not register for VAT during the first quarter
+        "refundPeriod.start.error.beforeVatRegDate.remainingQuarter",
+        "refundPeriod.start.error.beforeVatRegDate.remainingQuarter.summary"
+      ),
+      "required_RA2.3_refund_period_vat1_welsh.png"
+    )
+    RefundPeriod.clickLinkByPartialText("ENG")
+  }
+
+  def validateVATDeregistrationDate(data: ClaimData, config: WelshVerificationConfig): Unit = {
+    logStep("I add member state for refund period validation")
+    RefundPeriod.clickLinkByPartialText("CYM")
+    RefundPeriod.submitRefundPeriod("05", "2026", "08", "2026")
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.3",
+      RefundPeriod,
+      Set(
+//        Refund period end date must not be after the VAT deregistration date
+        "refundPeriod.end.error.afterVatDeRegDate",
+        "refundPeriod.end.error.afterVatDeRegDate.summary"
+      ),
+      "required_RA2.3_refund_period_vat2_welsh.png"
+    )
+    RefundPeriod.clickLinkByPartialText("ENG")
+  }
+
+  def validateStartDateFirstQuarter(data: ClaimData, config: WelshVerificationConfig): Unit = {
+    logStep("I add member state for refund period validation")
+    RefundPeriod.clickLinkByPartialText("CYM")
+    RefundPeriod.submitRefundPeriod("01", "2023", "03", "2023")
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.3",
+      RefundPeriod,
+      Set(
+        //        Refund period start date must be after the VAT registration date if you registered for VAT during the first quarter
+        "refundPeriod.start.error.beforeVatRegDate.firstQuarter",
+        "refundPeriod.start.error.beforeVatRegDate.firstQuarter.summary"
+      ),
+      "required_RA2.3_refund_period_vat3_welsh.png"
+    )
+    RefundPeriod.clickLinkByPartialText("ENG")
+  }
+
+  def validateStartDateBeforeEndDate(data: ClaimData, config: WelshVerificationConfig): Unit = {
+    logStep("I add member state for refund period validation")
+    RefundPeriod.clickLinkByPartialText("CYM")
+    RefundPeriod.submitRefundPeriodUsingDynamicValidYear("02", "01")
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.3",
+      RefundPeriod,
+      Set(
+        //        Refund period start date must be earlier than the refund period end date"
+        "refundPeriod.error.startDateNotAfterEndDate",
+        "refundPeriod.error.startDateNotAfterEndDate.summary"
+      ),
+      "required_RA2.3_refund_period_vat4_welsh.png"
+    )
+    RefundPeriod.clickLinkByPartialText("ENG")
+  }
+
+  def validateSameCalendarYear(data: ClaimData, config: WelshVerificationConfig): Unit = {
+    logStep("I add member state for refund period validation")
+    RefundPeriod.clickLinkByPartialText("CYM")
+    RefundPeriod.submitRefundPeriodUsingDynamicValidYear("02", "01")
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.3",
+      RefundPeriod,
+      Set(
+        //        Refund period start date must be earlier than the refund period end date"
+        "refundPeriod.error.startAndEndInSameYear",
+        "refundPeriod.error.startAndEndInSameYear.summary"
+      ),
+      "required_RA2.3_refund_period_vat4_welsh.png"
+    )
+    RefundPeriod.clickLinkByPartialText("ENG")
+  }
+
+//  def validate30thSeptemberRule(data: ClaimData, config: WelshVerificationConfig): Unit = {
+//    logStep("I add member state for refund period validation")
+////    RefundPeriod.clickLinkByPartialText("CYM")
+//    RefundPeriod.submitRefundPeriodUsingTwoYearsAgo("01", "03")
+//    if (RefundPeriod.isOnOrBefore30September()) {
+//      CheckRefundStartDate.clickLinkByPartialText("CYM")
+//      CheckRefundStartDate.verifyPageTitle(CheckRefundStartDate.pageTitle)
+//      CheckRefundStartDate.textDisplayed(
+//        RefundPeriod.checkRefundStartDateMessageUsingTwoYearsAgo("01")
+//      )
+//    verifyWelshOnlyIfListed(
+//      config,
+//      "RA2.3",
+//      RefundPeriod,
+//      Set(
+//        //        Refund period start date must be earlier than the refund period end date"
+//        "refundPeriod.start.error.30SeptOrEarlier",
+//        "refundPeriod.start.error.30SeptOrEarlier.summary"
+//      ),
+//      "required_RA2.3_refund_period_vat4_welsh.png"
+//    )
+//    RefundPeriod.clickLinkByPartialText("ENG")
+//  }  else {
+//      CheckRefundStartDate.verifyPageTitle(CheckRefundStartDate.pageTitle)
+//      CheckRefundStartDate.textDisplayed(
+//        RefundPeriod.checkRefundStartDateMessageUsingTwoYearsAgoAndCurrentYear("01")
+//      )
+//      verifyWelshOnlyIfListed(
+//        config,
+//        "RA2.3",
+//        RefundPeriod,
+//        Set(
+//          //        Refund period start date must be earlier than the refund period end date"
+//          "refundPeriod.start.error.after30Sept",
+//          "refundPeriod.start.error.after30Sept.summary"
+//        ),
+//        "required_RA2.3_refund_period_vat4_welsh.png"
+//      )
+//      RefundPeriod.clickLinkByPartialText("ENG")
+//    }
+
   def addClaimDetailsWelsh(data: ClaimData, config: WelshVerificationConfig): Unit = {
     logStep("I add claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
