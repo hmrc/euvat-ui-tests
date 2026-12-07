@@ -64,7 +64,7 @@ class SubmitClaimSpec
       summaryFlowNo()
 
       startSupportingDocumentsFlow()
-      addSupportingDocuments(supportingDocumentsNo) // Change this flow to supportingDocumentsYes when completed
+      addSupportingDocuments(supportingDocumentsYes)
 
       startBankDetailsFlow()
       injectBankDetails(sharedId)
