@@ -24,6 +24,7 @@ trait SupportingDocumentsFlows extends FlowLogging {
 
   def startSupportingDocumentsFlow(): Unit = {
     logStep("I start Supporting documents")
+    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     MakeEuvatClaim.clickLinkByText("Supporting documents")
     BeforeYouStartSupportingDocuments.verifyPageTitle(BeforeYouStartSupportingDocuments.pageTitle)
     BeforeYouStartSupportingDocuments.continue()
@@ -58,13 +59,15 @@ trait SupportingDocumentsFlows extends FlowLogging {
     }
   }
 
-  // def removeSupportingDocuments(): Unit = {
-  // logStep("I remove an uploaded supporting document")
-  // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
-  // UploadedFiles.clickRemoveLink("invoice.pdf")
-  // DeleteSupportingDocuments.verifyPageTitle(DeleteSupportingDocuments.pageTitle)
-  // DeleteSupportingDocuments.continueAsYes()
-  // UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
-  // UploadedFiles.continue()
-  // }
+  def removeSupportingDocuments(): Unit = {
+    logStep("I remove an uploaded supporting document")
+    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
+    MakeEuvatClaim.clickLinkByText("Supporting documents")
+    UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
+    UploadedFiles.clickRemoveLink("invoice.pdf")
+    DeleteSupportingDocuments.verifyPageTitle(DeleteSupportingDocuments.pageTitle)
+    DeleteSupportingDocuments.continueAsYes()
+    UploadedFiles.verifyPageTitle(UploadedFiles.pageTitle)
+    UploadedFiles.continue()
+  }
 }
