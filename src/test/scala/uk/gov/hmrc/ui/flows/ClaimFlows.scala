@@ -196,7 +196,6 @@ trait ClaimFlows extends FlowLogging {
 
   def addClaimDetailsErrors(data: ClaimData): Unit = {
     logStep("I add member state for refund period validation")
-//    MakeEuvatClaim.clickLinkByText("Claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.selectCountry(data.country)
 
