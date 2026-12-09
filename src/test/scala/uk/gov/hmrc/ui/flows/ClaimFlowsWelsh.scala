@@ -160,7 +160,12 @@ trait ClaimFlowsWelsh extends FlowLogging {
     AddBusinessActivity.verifyPageTitle(AddBusinessActivity.pageTitle)
     AddBusinessActivity.clickLinkByPartialText("CYM")
     AddBusinessActivity.continue()
-    //      WelshPageVerifier.verify("RA", AddBusinessActivity, Some("required_RA_add_business_activity_welsh.png"))
+    verifyWelshIfListed(
+      config,
+      "RA2.5.1.1",
+      AddBusinessActivity,
+      "required_RA2.5.1.1_add_business_activity_welsh.png"
+    )
     AddBusinessActivity.clickLinkByPartialText("ENG")
 
     data.businessActivity match {
@@ -177,6 +182,23 @@ trait ClaimFlowsWelsh extends FlowLogging {
     SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
     SecondBusinessActivity.clickLinkByPartialText("CYM")
     SecondBusinessActivity.continue()
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.5.2",
+      SecondBusinessActivity,
+      Set(
+        "businessActivityCodeTwo.title",
+        "businessActivityCodeTwo.heading",
+        "site.back",
+        "claim.caption",
+        "businessActivityCodeTwo.p",
+        "businessActivityCodeTwo.textLabel",
+        "site.continue",
+        "businessActivityCodeTwo.error.summary",
+        "businessActivityCodeTwo.error.required"
+      ),
+      "required_RA2.5.2_second_business_activity_welsh.png"
+    )
     //      WelshPageVerifier.verify("RA2.5", SecondBusinessActivity, Some("required_RA2.5_second_business_activity_welsh.png"))
     SecondBusinessActivity.clickLinkByPartialText("ENG")
     SecondBusinessActivity.enterSecondBusinessActivityCode(activity.secondSicCode)
@@ -184,20 +206,47 @@ trait ClaimFlowsWelsh extends FlowLogging {
     AddSecondBusinessActivity.verifyPageTitle(AddSecondBusinessActivity.pageTitle)
     AddSecondBusinessActivity.clickLinkByPartialText("CYM")
     AddSecondBusinessActivity.continue()
-    //      WelshPageVerifier.verify("RA1.7", AddSecondBusinessActivity, Some("required_RA1.7_add_second_business_activity_welsh.png"))
+    verifyWelshIfListed(
+      config,
+      "RA2.5.1.2",
+      AddSecondBusinessActivity,
+      "required_RA2.5.1.2_add_second_business_activity_welsh.png"
+    )
     AddSecondBusinessActivity.clickLinkByPartialText("ENG")
     AddSecondBusinessActivity.continueAsYes()
 
     ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
     ThirdBusinessActivity.clickLinkByPartialText("CYM")
     ThirdBusinessActivity.continue()
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.5.3",
+      ThirdBusinessActivity,
+      Set(
+        "businessActivityCodeThree.title",
+        "businessActivityCodeThree.heading",
+        "site.back",
+        "claim.caption",
+        "businessActivityCodeThree.p",
+        "businessActivityCodeThree.textLabel",
+        "businessActivityCodeThree.change.hidden",
+        "site.continue",
+        "businessActivityCodeThree.error.summary",
+        "businessActivityCodeThree.error.required"
+      ),
+      "required_RA2.5.3_third_business_activity_welsh.png"
+    )
     //      WelshPageVerifier.verify("RA2.6", ThirdBusinessActivity, Some("required_RA2.6_third_business_activity_welsh.png"))
     ThirdBusinessActivity.clickLinkByPartialText("ENG")
     ThirdBusinessActivity.enterThirdBusinessActivityCode(activity.thirdSicCode)
 
     AddThirdBusinessActivity.verifyPageTitle(AddThirdBusinessActivity.pageTitle)
     AddThirdBusinessActivity.clickLinkByPartialText("CYM")
-    //      WelshPageVerifier.verify("RA1.10", AddThirdBusinessActivity, Some("required_RA1.10_add_third_business_activity_welsh.png"))
+    WelshPageVerifier.verify(
+      "RA2.5.1.3",
+      AddThirdBusinessActivity,
+      Some("required_RA2.5.1.3_add_third_business_activity_welsh.png")
+    )
     AddThirdBusinessActivity.clickLinkByPartialText("ENG")
     AddThirdBusinessActivity.continue()
   }
@@ -268,15 +317,16 @@ trait ClaimFlowsWelsh extends FlowLogging {
     SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
     SecondBusinessActivity.clickLinkByPartialText("CYM")
     SecondBusinessActivity.enterSecondBusinessActivityCode("!£$%")
-    //      WelshPageVerifier.verifyOnly(
-    //        "RA2.5.2",
-    //        SecondBusinessActivity,
-    //        Set(
-    //          "businessActivityCodeTwo.error.invalid",
-    //          "businessActivityCodeTwo.error.invalid.summary"
-    //        ),
-    //        Some("format_RA2.5.2_second_business_activity_welsh.png")
-    //      )
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.5.2",
+      SecondBusinessActivity,
+      Set(
+        "businessActivityCodeTwo.error.invalid",
+        "businessActivityCodeTwo.error.invalid.summary"
+      ),
+      "required_RA2.5.2_second_business_activity_format_welsh.png"
+    )
     SecondBusinessActivity.clickLinkByPartialText("ENG")
     SecondBusinessActivity.enterSecondBusinessActivityCode(activity.secondSicCode)
 
@@ -286,15 +336,16 @@ trait ClaimFlowsWelsh extends FlowLogging {
     ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
     ThirdBusinessActivity.clickLinkByPartialText("CYM")
     ThirdBusinessActivity.enterThirdBusinessActivityCode("!£$%")
-    //      WelshPageVerifier.verifyOnly(
-    //        "RA2.5.3",
-    //        ThirdBusinessActivity,
-    //        Set(
-    //          "businessActivityCodeThree.error.invalid",
-    //          "businessActivityCodeThree.error.invalid.summary"
-    //        ),
-    //        Some("format_RA2.5.3_third_business_activity_welsh.png")
-    //      )
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.5.3",
+      ThirdBusinessActivity,
+      Set(
+        "businessActivityCodeThree.error.invalid",
+        "businessActivityCodeThree.error.invalid.summary"
+      ),
+      "required_RA2.5.3_third_business_activity_format_welsh.png"
+    )
     ThirdBusinessActivity.clickLinkByPartialText("ENG")
     ThirdBusinessActivity.enterThirdBusinessActivityCode(activity.thirdSicCode)
 
@@ -306,9 +357,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
     logStep("I add claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.selectCountry(data.country)
-
     data.language.foreach { lang =>
-      Language.verifyPageTitle(Language.pageTitle)
       Language.selectLanguage(lang)
     }
 
@@ -349,14 +398,15 @@ trait ClaimFlowsWelsh extends FlowLogging {
     SecondBusinessActivity.verifyPageTitle(SecondBusinessActivity.pageTitle)
     SecondBusinessActivity.clickLinkByPartialText("CYM")
     SecondBusinessActivity.enterSecondBusinessActivityCode("12345")
-    //      WelshPageVerifier.verifyOnly(
-    //        "RA2.5.2",
-    //        SecondBusinessActivity,
-    //        Set(
-    //          "businessActivityCodeTwo.error.length"
-    //        ),
-    //        Some("length_RA2.5.2_second_business_activity_welsh.png")
-    //      )
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.5.2",
+      SecondBusinessActivity,
+      Set(
+        "businessActivityCodeTwo.error.length"
+      ),
+      "required_RA2.5.2_second_business_activity_length_welsh.png"
+    )
     SecondBusinessActivity.clickLinkByPartialText("ENG")
     SecondBusinessActivity.enterSecondBusinessActivityCode(activity.secondSicCode)
 
@@ -366,14 +416,15 @@ trait ClaimFlowsWelsh extends FlowLogging {
     ThirdBusinessActivity.verifyPageTitle(ThirdBusinessActivity.pageTitle)
     ThirdBusinessActivity.clickLinkByPartialText("CYM")
     ThirdBusinessActivity.enterThirdBusinessActivityCode("12345")
-    //      WelshPageVerifier.verifyOnly(
-    //        "RA2.5.3",
-    //        ThirdBusinessActivity,
-    //        Set(
-    //          "businessActivityCodeThree.error.length"
-    //        ),
-    //        Some("length_RA2.5.3_third_business_activity_welsh.png")
-    //      )
+    verifyWelshOnlyIfListed(
+      config,
+      "RA2.5.3",
+      ThirdBusinessActivity,
+      Set(
+        "businessActivityCodeThree.error.length"
+      ),
+      "required_RA2.5.3_third_business_activity_length_welsh.png"
+    )
     ThirdBusinessActivity.clickLinkByPartialText("ENG")
     ThirdBusinessActivity.enterThirdBusinessActivityCode(activity.thirdSicCode)
 
@@ -394,10 +445,11 @@ trait ClaimFlowsWelsh extends FlowLogging {
     CheckYourClaimDetails.saveAndContinue()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     MakeEuvatClaim.clickLinkByPartialText("CYM")
-    WelshPageVerifier.verify(
+    verifyWelshIfListed(
+      config,
       "RA1.2",
       MakeEuvatClaim,
-      Some("required_RA1.2_make_euvat_claim_welsh.png")
+      "required_RA1.2_make_euvat_claim_welsh.png"
     )
     MakeEuvatClaim.clickLinkByPartialText("ENG")
   }

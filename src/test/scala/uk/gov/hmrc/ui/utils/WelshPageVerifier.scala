@@ -221,7 +221,13 @@ object WelshPageVerifier {
         expected
       )
 
-    case k if k.endsWith(".title") && !k.contains(".error.") =>
+    case "error.summary.title" =>
+      page.waitForVisibilityOfElement(By.cssSelector(".govuk-error-summary__title")).getText
+
+    case k if k.contains(".error.summary.title") =>
+      page.waitForVisibilityOfElement(By.cssSelector(".govuk-error-summary__title")).getText
+
+    case k if k.endsWith(".title") && !k.contains(".error.") && k != "error.summary.title" =>
       if (expected.contains("GOV.UK")) stripErrorPrefix(page.getPageTitle)
       else page.waitForVisibilityOfElement(By.cssSelector("h1")).getText
 
@@ -280,8 +286,14 @@ object WelshPageVerifier {
     case "site.no" =>
       findByExactText(page, Seq(expected, "Na", "No"))
 
-    case "site.change" | "site.remove" | "site.view" =>
-      findMatchingVisibleText(page, Seq(By.cssSelector("a")), expected)
+    case "site.change" =>
+      findExactLinkText(page, expected)
+
+    case "site.remove" =>
+      findExactLinkText(page, expected)
+
+    case "site.view" =>
+      findExactLinkText(page, expected)
 
     case k
         if k.endsWith(".label") || k.endsWith(".legend") || k
@@ -327,12 +339,6 @@ object WelshPageVerifier {
         ),
         expected
       )
-
-    case "error.summary.title" =>
-      page.waitForVisibilityOfElement(By.cssSelector(".govuk-error-summary__title")).getText
-
-    case k if k.contains(".error.summary.title") =>
-      page.waitForVisibilityOfElement(By.cssSelector(".govuk-error-summary__title")).getText
 
     case k if k.contains(".error.summary.") || k.endsWith(".error.summary") =>
       errorSummaryTextForIndexedKey(k, expected, page)
@@ -387,6 +393,22 @@ object WelshPageVerifier {
         ),
         expected
       )
+  }
+
+  private def findExactLinkText(page: BasePage, expected: String): String = {
+    val normalizedExpected = normalize(expected)
+
+    page.driver
+      .findElements(By.cssSelector("a"))
+      .asScala
+      .toList
+      .filter(_.isDisplayed)
+      .map(_.getText)
+      .map(normalize)
+      .find(_ == normalizedExpected)
+      .getOrElse {
+        throw new NoSuchElementException(s"No visible link text found matching exactly: $expected")
+      }
   }
 
   private def errorSummaryTextForIndexedKey(key: String, expected: String, page: BasePage): String = {
