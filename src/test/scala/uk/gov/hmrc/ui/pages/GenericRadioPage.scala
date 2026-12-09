@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.ui.pages
 
-import org.openqa.selenium.{By, StaleElementReferenceException}
+import org.openqa.selenium.{By, JavascriptExecutor, StaleElementReferenceException, WebElement}
 
 import scala.jdk.CollectionConverters.*
 
@@ -35,6 +35,7 @@ import scala.jdk.CollectionConverters.*
   * It also includes retry handling for stale element exceptions, which can happen when the page re-renders during
   * Selenium interaction.
   */
+
 class GenericRadioPage(
   override val pageUrl: String,
   override val pageTitle: String
@@ -75,6 +76,7 @@ class GenericRadioPage(
     waitForPage()
     var last: Throwable = null
     var attempt         = 0
+
     while (attempt < 5)
       try return fetchLabelsOnce()
       catch {
@@ -83,6 +85,7 @@ class GenericRadioPage(
           pause(1)
           attempt += 1
       }
+
     throw last
   }
 
@@ -102,34 +105,81 @@ class GenericRadioPage(
     * @return
     *   this page object, to allow fluent chaining
     */
+
+  private def clickElementJs(element: WebElement): Unit =
+    driver
+      .asInstanceOf[JavascriptExecutor]
+      .executeScript("arguments[0].click();", element)
+
   def selectByVisibleLabel(label: String): this.type = {
     waitForPage()
+
     var last: Throwable = null
     var attempt         = 0
+
     while (attempt < 5)
       try {
-        val labels = driver.findElements(radioLabelsBy).asScala.toSeq
-        val idx    = labels.indexWhere(_.getText.trim == label.trim)
+        val labels          = driver.findElements(radioLabelsBy).asScala.toSeq
+        val matchedLabelOpt = labels.find(_.getText.trim == label.trim)
 
-        // If the label does not exist, fail with a useful error that includes
-        // the currently available label values for debugging.
-        if (idx < 0)
+        logger.info(
+          s"[DEBUG] GenericRadioPage.selectByVisibleLabel | pageUrl='$pageUrl' | expectedLabel='$label' | available=${labels
+              .map(_.getText.trim)
+              .filter(_.nonEmpty)
+              .mkString("[", ", ", "]")}"
+        )
+
+        val matchedLabel = matchedLabelOpt.getOrElse {
           throw new IllegalArgumentException(
             s"Label not found on page '$pageUrl': '$label'. Available: ${availableLabels().mkString(", ")}"
           )
+        }
 
-        // Radio buttons in this journey use ids like value_0, value_1, etc.
-        // The label index is used to derive the corresponding radio selector.
-        radioButton(s"#value_$idx")
+        val labelText = matchedLabel.getText.trim
+        val forAttr   = Option(matchedLabel.getAttribute("for")).getOrElse("").trim
 
+        logger.info(
+          s"[DEBUG] GenericRadioPage.selectByVisibleLabel | matchedLabel='$labelText' | for='$forAttr'"
+        )
+
+        if (forAttr.nonEmpty) {
+          val input = driver.findElement(By.id(forAttr))
+          clickElementJs(input)
+          logger.info(
+            s"[DEBUG] GenericRadioPage.selectByVisibleLabel | clicked input by id='$forAttr'"
+          )
+        } else {
+          clickElementJs(matchedLabel)
+          logger.info(
+            s"[DEBUG] GenericRadioPage.selectByVisibleLabel | clicked label directly because no 'for' attribute was present"
+          )
+        }
+
+        logger.info(
+          s"[DEBUG] GenericRadioPage.selectByVisibleLabel | before continue | title='$getPageTitle' | url='$getCurrentUrlInBrowser'"
+        )
         // Submit the selected option and move to the next page.
         continue()
+
+        logger.info(
+          s"[DEBUG] GenericRadioPage.selectByVisibleLabel | after continue | title='$getPageTitle' | url='$getCurrentUrlInBrowser'"
+        )
+
         return this
       } catch {
         case e: StaleElementReferenceException =>
           last = e
+          logger.info(
+            s"[DEBUG] GenericRadioPage.selectByVisibleLabel | stale element retry=${attempt + 1} | label='$label'"
+          )
           pause(1)
           attempt += 1
+
+        case e: Throwable =>
+          logger.info(
+            s"[DEBUG] GenericRadioPage.selectByVisibleLabel | failed retry=${attempt + 1} | label='$label' | error='${e.getMessage}'"
+          )
+          throw e
       }
 
     throw last
@@ -140,6 +190,7 @@ class GenericRadioPage(
     *
     * This is used by mapping tests to verify that the UI options match the expected labels from the spreadsheet.
     */
+
   def assertLabelsContain(expected: Seq[String]): Unit =
     availableLabels() must contain theSameElementsAs expected
 
@@ -147,6 +198,7 @@ class GenericRadioPage(
     *
     * This is useful after navigation or selection to confirm the flow has reached the correct radio page.
     */
+
   def assertCurrentPage(): Unit =
     verifyPageTitle(pageTitle)
 }

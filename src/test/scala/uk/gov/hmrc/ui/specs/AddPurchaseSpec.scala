@@ -60,7 +60,7 @@ class AddPurchaseSpec
       summaryFlowYes()
 
       addPurchaseFlow()
-      addFoodPurchaseFlow()
+      addFoodPurchaseFlow(estoniaClaim)
       duplicateVRNFlow()
       addPurchaseCurrencyFlow()
       addPurchaseAmountFlow()
@@ -96,7 +96,7 @@ class AddPurchaseSpec
       saveClaimDetails()
 
       startPurchaseFlow()
-      addFoodPurchaseFlow()
+      addFoodPurchaseFlow(estoniaClaim)
       addStandardInvoiceFlow()
       addPurchaseCurrencyFlow()
       addPurchaseAmountFlow()

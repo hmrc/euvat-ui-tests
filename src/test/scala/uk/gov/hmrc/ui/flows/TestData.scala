@@ -16,6 +16,9 @@
 
 package uk.gov.hmrc.ui.flows
 
+import uk.gov.hmrc.ui.pages.BasePage
+import uk.gov.hmrc.ui.utils.WelshPageVerifier
+
 sealed trait AccountHolderTypeData {
   def value: String
 }
@@ -26,6 +29,13 @@ case object ApplicantYou extends AccountHolderTypeData {
 
 case object ThirdPartySomeoneElse extends AccountHolderTypeData {
   val value = "Third party (someone else)"
+}
+
+final case class WelshVerificationConfig(
+  pagesToVerify: Set[String]
+) {
+  def shouldVerify(sheetName: String): Boolean =
+    pagesToVerify.contains(sheetName)
 }
 
 final case class BankDetailsData(
@@ -108,7 +118,84 @@ final case class SupportingDocumentsData(
   hasSupportingDocuments: Boolean
 )
 
+final case class WelshCheckConfig(
+  pagesToVerify: Set[String]
+)
+
+private def verifyIfEnabled(
+  config: WelshCheckConfig,
+  sheetName: String,
+  page: BasePage,
+  screenshot: String
+): Unit =
+  if (config.pagesToVerify.contains(sheetName))
+    WelshPageVerifier.verify(sheetName, page, Some(screenshot))
+
 object TestData {
+
+  val requiredWelshPages: WelshVerificationConfig =
+    WelshVerificationConfig(
+      pagesToVerify = Set(
+//        "RA1.1",
+//        "RA2.1",
+//        "RA2.2",
+//        "RA2.3",
+//        "RA2.4",
+        "RA2.5.1.1",
+        "RA2.5.2",
+        "RA2.5.1.2",
+        "RA2.5.3",
+        "RA2.5.1.3"
+//        "RA1.2"
+      )
+    )
+
+  val requiredWelshPagesGermany: WelshVerificationConfig =
+    WelshVerificationConfig(
+      pagesToVerify = Set(
+      )
+    )
+
+  val noWelshVerification: WelshVerificationConfig =
+    WelshVerificationConfig(Set.empty)
+
+  val formatWelshPages: WelshVerificationConfig =
+    WelshVerificationConfig(
+      pagesToVerify = Set(
+//        "RA2.1",
+//        "RA2.3",
+//        "RA2.4",
+        "RA2.5.2",
+        "RA2.5.3"
+      )
+    )
+
+  val formatWelshPagesGermany: WelshVerificationConfig =
+    WelshVerificationConfig(
+      pagesToVerify = Set(
+      )
+    )
+
+  val noFormatWelshVerification: WelshVerificationConfig =
+    WelshVerificationConfig(Set.empty)
+
+  val lengthWelshPages: WelshVerificationConfig =
+    WelshVerificationConfig(
+      pagesToVerify = Set(
+//        "RA2.4",
+        "RA2.5.2",
+        "RA2.5.3"
+      )
+    )
+
+  val lengthWelshPagesGermany: WelshVerificationConfig =
+    WelshVerificationConfig(
+      pagesToVerify = Set(
+      )
+    )
+
+  val noLengthWelshVerification: WelshVerificationConfig =
+    WelshVerificationConfig(Set.empty)
 
   val supportingDocumentsYes: SupportingDocumentsData =
     SupportingDocumentsData(

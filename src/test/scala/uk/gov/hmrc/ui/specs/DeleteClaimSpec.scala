@@ -56,7 +56,7 @@ class DeleteClaimSpec
       saveClaimDetails()
 
       startPurchaseFlow()
-      addFoodPurchaseFlow()
+      addFoodPurchaseFlow(estoniaClaim)
       addStandardInvoiceFlow()
       addPurchaseCurrencyFlow()
       addPurchaseAmountFlow()
@@ -81,7 +81,7 @@ class DeleteClaimSpec
       saveClaimDetails()
 
       startPurchaseFlow()
-      addFoodPurchaseFlow()
+      addFoodPurchaseFlow(estoniaClaim)
       addStandardInvoiceFlow()
       addPurchaseCurrencyFlow()
       addPurchaseAmountFlow()

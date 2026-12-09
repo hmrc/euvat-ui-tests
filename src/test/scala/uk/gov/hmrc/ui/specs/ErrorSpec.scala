@@ -100,8 +100,6 @@ class ErrorSpec
 
     Scenario("02 - Validate a duplicate draft refund from the EU member state page", Jenkins, Local, Error) {
       loginAndOpenClaim("999900003")
-
-      MakeEuvatClaim.clickLinkByText("Claim details")
       EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
       EUMemberState.selectCountry("Austria")
       EUMemberState.errorSummaryDisplayed("You cannot have more than one draft claim for each EU member state")

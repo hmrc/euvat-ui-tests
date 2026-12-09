@@ -60,7 +60,7 @@ class CreateE2ERefundSpec
       saveClaimDetails()
 
       startPurchaseFlow()
-      addFoodPurchaseFlow()
+      addFoodPurchaseFlow(estoniaClaim)
       addStandardInvoiceFlow()
       addPurchaseCurrencyFlow()
       addPurchaseAmountFlow()

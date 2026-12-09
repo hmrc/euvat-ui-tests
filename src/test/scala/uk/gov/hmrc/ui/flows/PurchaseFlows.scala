@@ -38,16 +38,17 @@ trait PurchaseFlows extends FlowLogging {
     AddPurchaseImport.selectPurchaseOrImport("Purchase")
   }
 
-  def addFoodPurchaseFlow(): Unit = {
+  def addFoodPurchaseFlow(data: ClaimData): Unit = {
     logStep("I add Purchase food type, subcode and subcategory")
     PurchaseType.verifyPageTitle(PurchaseType.pageTitle)
     PurchaseType.selectPurchaseType("Food, drink and restaurant services")
 
-    PurchaseSubcodeFood.verifyPageTitle(PurchaseSubcodeFood.pageTitle)
-    PurchaseSubcodeFood.selectFoodCostType("Food and drink from hotels")
-
-    PurchaseSubcategoryFood.verifyPageTitle(PurchaseSubcategoryFood.pageTitle)
-    PurchaseSubcategoryFood.selectWhoFoodFor("The taxable person")
+    if (!data.country.equalsIgnoreCase("Croatia")) {
+      PurchaseSubcodeFood.verifyPageTitle(PurchaseSubcodeFood.pageTitle)
+      PurchaseSubcodeFood.selectFoodCostType("Food and drink from hotels")
+      PurchaseSubcategoryFood.verifyPageTitle(PurchaseSubcategoryFood.pageTitle)
+      PurchaseSubcategoryFood.selectWhoFoodFor("The taxable person")
+    }
   }
 
   def addOtherPurchaseFlow(): Unit = {
@@ -470,31 +471,6 @@ trait PurchaseFlows extends FlowLogging {
     CheckVATClaim.continue()
     ChangeYourPurchaseDetails.verifyPageTitle(ChangeYourPurchaseDetails.pageTitle)
     ChangeYourPurchaseDetails.saveAndContinue()
-  }
-
-  def vatWarningsPurchaseJourney(): Unit = {
-    logStep("I check Purchase VAT amounts")
-    CheckYourPurchaseDetails.clickChangeLink("VAT claim")
-    TotalVatClaim.verifyPageTitle(TotalVatClaim.pageTitle)
-    TotalVatClaim.submitTotalVatClaim("3000.99")
-
-    CheckVATClaim.verifyPageTitle(CheckVATClaim.pageTitle)
-    CheckVATClaim.continue()
-    CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
-
-    CheckYourPurchaseDetails.clickChangeLink("VAT paid")
-    TotalVatPaid.verifyPageTitle(TotalVatPaid.pageTitle)
-    TotalVatPaid.submitTotalVatPaid("3000.99")
-
-    CheckVATAmount.verifyPageTitle(CheckVATAmount.pageTitle)
-    CheckVATAmount.continue()
-
-    TotalVatClaim.verifyPageTitle(TotalVatClaim.pageTitle)
-    TotalVatClaim.submitTotalVatClaim("4000.99")
-
-    CheckVATClaim.verifyPageTitle(CheckVATClaim.pageTitle)
-    CheckVATClaim.continue()
-    CheckYourPurchaseDetails.verifyPageTitle(CheckYourPurchaseDetails.pageTitle)
   }
 
   def goToCheckYourPurchaseDetails(): Unit = {
