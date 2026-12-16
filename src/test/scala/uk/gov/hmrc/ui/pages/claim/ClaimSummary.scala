@@ -20,7 +20,7 @@ import uk.gov.hmrc.ui.pages.BasePage
 
 object ClaimSummary extends BasePage {
 
-  override def pageUrl: String = """/view/claim-summary/\d+"""
+  override def pageUrl: String = "/view/claim-summary"
 
   override def pageTitle: String =
     "Claim summary - EU VAT - GOV.UK"
