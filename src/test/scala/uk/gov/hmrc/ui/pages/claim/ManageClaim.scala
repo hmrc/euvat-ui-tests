@@ -18,7 +18,7 @@ package uk.gov.hmrc.ui.pages.claim
 
 import uk.gov.hmrc.ui.pages.BasePage
 
-object ClaimSummary extends BasePage {
+object ManageClaim extends BasePage {
 
   override def pageUrl: String = "/view/claim-summary"
 

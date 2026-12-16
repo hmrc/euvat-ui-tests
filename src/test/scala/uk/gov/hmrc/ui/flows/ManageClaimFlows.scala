@@ -17,9 +17,7 @@
 package uk.gov.hmrc.ui.flows
 
 import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund}
-// to uncomment once flow is ready to be used
-//import uk.gov.hmrc.ui.pages.claim.{EUMemberState, MakeEuvatClaim}
-//import uk.gov.hmrc.ui.pages.submitClaim.*
+import uk.gov.hmrc.ui.pages.claim.ManageClaim
 import uk.gov.hmrc.ui.utils.*
 
 trait ManageClaimFlows extends FlowLogging {
@@ -33,6 +31,7 @@ trait ManageClaimFlows extends FlowLogging {
   def amendClaim(data: ClaimData): Unit = {
     logStep("I view claim summary")
     ClaimAnEUVATRefund.clickLinkByText("Manage your claims")
+    ManageClaim.verifyPageTitle(ManageClaim.pageTitle)
   }
 
 }

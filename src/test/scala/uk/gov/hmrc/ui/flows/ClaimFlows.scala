@@ -252,10 +252,4 @@ trait ClaimFlows extends FlowLogging {
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
   }
 
-  def goToManageClaim(): Unit = {
-    logStep("I return to claim an EU VAT refund")
-    ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-    ClaimAnEUVATRefund.clickLinkByText("Manage your claims")
-  }
-
 }
