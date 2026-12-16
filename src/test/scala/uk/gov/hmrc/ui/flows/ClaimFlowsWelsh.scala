@@ -49,6 +49,10 @@ trait ClaimFlowsWelsh extends FlowLogging {
     ClaimAnEUVATRefund.clickLinkByPartialText("CYM")
     // WelshPageVerifier.verify("AA1.0", ClaimAnEUVATRefund, Some("required_AA1.0_claim_an_eu_vat_refund_welsh.png"))
     ClaimAnEUVATRefund.clickLinkByPartialText("ENG")
+  }
+
+  def addClaimDetailsWelsh(data: ClaimData, config: WelshVerificationConfig): Unit = {
+    logStep("I add claim details")
     ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
 
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
@@ -61,10 +65,6 @@ trait ClaimFlowsWelsh extends FlowLogging {
     )
     MakeEuvatClaim.clickLinkByPartialText("ENG")
     MakeEuvatClaim.clickLinkByText("Claim details")
-  }
-
-  def addClaimDetailsWelsh(data: ClaimData, config: WelshVerificationConfig): Unit = {
-    logStep("I add claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.clickLinkByPartialText("CYM")
     EUMemberState.continue()
@@ -253,6 +253,10 @@ trait ClaimFlowsWelsh extends FlowLogging {
 
   def addClaimDetailsWelshFormat(data: ClaimData, config: WelshVerificationConfig): Unit = {
     logStep("I add claim details")
+    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+
+    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
+    MakeEuvatClaim.clickLinkByText("Claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.clickLinkByPartialText("CYM")
     EUMemberState.selectCountry("!£$%^&*()_")
@@ -355,6 +359,10 @@ trait ClaimFlowsWelsh extends FlowLogging {
 
   def addClaimDetailsWelshLength(data: ClaimData, config: WelshVerificationConfig): Unit = {
     logStep("I add claim details")
+    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+
+    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
+    MakeEuvatClaim.clickLinkByText("Claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.selectCountry(data.country)
     data.language.foreach { lang =>

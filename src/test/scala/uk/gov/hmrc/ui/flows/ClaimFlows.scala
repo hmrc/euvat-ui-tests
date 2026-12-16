@@ -22,17 +22,11 @@ import uk.gov.hmrc.ui.utils.{CacheHelper, FlowLogging}
 
 trait ClaimFlows extends FlowLogging {
 
-  def loginAndOpenClaim(vrn: String): Unit = {
-    logStep("I login and open a claim")
-    AuthorityWizard.login("Organisation", vrn)
-    ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
-    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-    MakeEuvatClaim.clickLinkByText("Claim details")
-  }
-
   def addClaimDetails(data: ClaimData): Unit = {
     logStep("I add claim details")
+    ClaimAnEUVATRefund.continue()
+    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
+    MakeEuvatClaim.clickLinkByText("Claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.selectCountry(data.country)
 
@@ -196,6 +190,9 @@ trait ClaimFlows extends FlowLogging {
 
   def addClaimDetailsErrors(data: ClaimData): Unit = {
     logStep("I add member state for refund period validation")
+    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
+    MakeEuvatClaim.clickLinkByText("Claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
     EUMemberState.selectCountry(data.country)
 

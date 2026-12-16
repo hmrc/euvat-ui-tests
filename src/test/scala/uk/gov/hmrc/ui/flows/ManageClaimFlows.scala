@@ -1,0 +1,61 @@
+/*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package uk.gov.hmrc.ui.flows
+
+import uk.gov.hmrc.ui.pages.*
+import uk.gov.hmrc.ui.utils.*
+
+trait ManageClaimFlows extends FlowLogging {
+
+  def loginAndManageClaim(vrn: String): Unit = {
+    logStep("I login and manage a claim")
+    AuthorityWizard.login("Organisation", vrn)
+    ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
+  }
+
+  def viewSubmittedClaim(): Unit = {
+    logStep("I view a submitted claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000345", "Submitted", "View")
+//    ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
+  }
+
+  def amendSubmittedClaim(): Unit = {
+    logStep("I amend a submitted claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000789", "Submitted", "Amend")
+  }
+
+  def viewInProgressClaim(): Unit = {
+    logStep("I view an in-progress claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000123", "In progress", "View")
+  }
+
+  def deleteInProgressClaim(): Unit = {
+    logStep("I delete an in-progress claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000123", "In progress", "Delete")
+  }
+
+  def viewAmendInProgressClaim(): Unit = {
+    logStep("I view an amend in-progress claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000567", "Amend in progress", "View")
+  }
+
+  def deleteAmendInProgressClaim(): Unit = {
+    logStep("I delete an amend in-progress claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000567", "Amend in progress", "Delete")
+  }
+
+}

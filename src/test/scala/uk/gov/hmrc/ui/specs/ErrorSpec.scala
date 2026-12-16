@@ -20,8 +20,8 @@ import org.scalatest.*
 import org.scalatest.featurespec.AnyFeatureSpec
 import org.scalatest.verbs.ShouldVerb
 import uk.gov.hmrc.selenium.webdriver.{Browser, Driver, ScreenshotOnFailure}
-import uk.gov.hmrc.ui.flows.ClaimFlows
-import uk.gov.hmrc.ui.flows.TestData.croatiaClaim
+import uk.gov.hmrc.ui.flows.*
+import uk.gov.hmrc.ui.flows.TestData.*
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.tags.*
@@ -38,7 +38,8 @@ class ErrorSpec
     with ScreenshotOnFailure
     with MongoHelper
     with DatabaseHelper
-    with ClaimFlows {
+    with ClaimFlows
+    with ManageClaimFlows {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -49,7 +50,7 @@ class ErrorSpec
   Feature("Error and warning message validation check - New claim") {
 
     Scenario("01 - Refund period start and end date validation", Jenkins, Local, Error) {
-      loginAndOpenClaim("999900002")
+      loginAndManageClaim("999900002")
       addClaimDetailsErrors(croatiaClaim)
 
       RefundPeriod.submitRefundPeriodUsingDynamicValidYear("02", "01")
@@ -99,7 +100,8 @@ class ErrorSpec
     }
 
     Scenario("02 - Validate a duplicate draft refund from the EU member state page", Jenkins, Local, Error) {
-      loginAndOpenClaim("999900003")
+      loginAndManageClaim("999900003")
+      addClaimDetailsErrors(austriaClaim)
       EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
       EUMemberState.selectCountry("Austria")
       EUMemberState.errorSummaryDisplayed("You cannot have more than one draft claim for each EU member state")
@@ -108,7 +110,7 @@ class ErrorSpec
     }
 
     Scenario("03 - Validate VAT registration start (01/05/2026) and end date (31/07/2026)", Jenkins, Local, Error) {
-      loginAndOpenClaim("999900004")
+      loginAndManageClaim("999900004")
       addClaimDetailsErrors(croatiaClaim)
       RefundPeriod.submitRefundPeriod("01", "2026", "07", "2026")
       RefundPeriod.errorSummaryDisplayed(

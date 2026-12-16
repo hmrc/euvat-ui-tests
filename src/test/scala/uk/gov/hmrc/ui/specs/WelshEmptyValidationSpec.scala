@@ -39,7 +39,8 @@ class WelshEmptyValidationSpec
     with ClaimFlows
     with ClaimFlowsWelsh
     with PurchaseFlows
-    with PurchaseFlowsWelsh {
+    with PurchaseFlowsWelsh
+    with ManageClaimFlows {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -103,7 +104,7 @@ class WelshEmptyValidationSpec
     }
 
     Scenario("02 - Validate Welsh content for Germany - Required content", Welsh) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetails(germanyClaim)
       saveClaimDetails()
 

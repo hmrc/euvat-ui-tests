@@ -22,4 +22,18 @@ object ClaimAnEUVATRefund extends BasePage {
 
   override def pageTitle: String = "Claim an EU VAT refund - EU VAT - GOV.UK"
 
+  def clickClaimActionLink(reference: String, status: String, action: String): this.type = {
+    val xpath =
+      s"""//table[contains(@class,'govuk-table')]
+         |//tbody/tr[
+         |  ./td[3][normalize-space(.)="$reference"]
+         |  and
+         |  ./td[4][normalize-space(.)="$status" or .//strong[normalize-space(.)="$status"]]
+         |]
+         |//td[5]//a[starts-with(normalize-space(.), "$action")]""".stripMargin
+        .replace("\n", "")
+
+    clickLinkByXpath(xpath)
+    this
+  }
 }

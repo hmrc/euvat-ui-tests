@@ -31,7 +31,8 @@ class DeleteClaimSpec
     with DatabaseHelper
     with ClaimFlows
     with PurchaseFlows
-    with ImportFlows {
+    with ImportFlows
+    with ManageClaimFlows {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -42,7 +43,7 @@ class DeleteClaimSpec
   Feature("Delete a draft EUVAT claim - Delete claim") {
 
     Scenario("01 - Delete a refund claim from Claim details page", Jenkins, Local) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetails(estoniaClaim)
       saveClaimDetails()
 
@@ -51,7 +52,7 @@ class DeleteClaimSpec
     }
 
     Scenario("02 - Delete a refund claim from Make a claim for an EU VAT refund page", Jenkins, Local) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetails(estoniaClaim)
       saveClaimDetails()
 
@@ -76,7 +77,7 @@ class DeleteClaimSpec
     }
 
     Scenario("03 - Delete a purchase and import from the Purchase & Import Summary page", Jenkins, Local) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetails(estoniaClaim)
       saveClaimDetails()
 
