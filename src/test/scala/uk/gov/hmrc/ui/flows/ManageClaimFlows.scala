@@ -17,8 +17,9 @@
 package uk.gov.hmrc.ui.flows
 
 import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund}
-import uk.gov.hmrc.ui.pages.claim.{EUMemberState, MakeEuvatClaim}
-import uk.gov.hmrc.ui.pages.submitClaim.*
+// to uncomment once flow is ready to be used
+//import uk.gov.hmrc.ui.pages.claim.{EUMemberState, MakeEuvatClaim}
+//import uk.gov.hmrc.ui.pages.submitClaim.*
 import uk.gov.hmrc.ui.utils.*
 
 trait ManageClaimFlows extends FlowLogging {
@@ -27,19 +28,11 @@ trait ManageClaimFlows extends FlowLogging {
     logStep("I login and manage a claim")
     AuthorityWizard.login("Organisation", vrn)
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
-    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-    MakeEuvatClaim.clickLinkByText("Manage your claims")
   }
 
-  //This would be moved into addClaimDetails in the ClaimFlow:
-  def addClaimDetails(data: ClaimData): Unit = {
-    logStep("I start a new claim")
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
-    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-    MakeEuvatClaim.clickLinkByText("Claim details")
-    logStep("I add claim details")
-    EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
-    EUMemberState.selectCountry(data.country)
+  def amendClaim(data: ClaimData): Unit = {
+    logStep("I view claim summary")
+    ClaimAnEUVATRefund.clickLinkByText("Manage your claims")
   }
 
 }
