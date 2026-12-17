@@ -20,7 +20,7 @@ import uk.gov.hmrc.ui.pages.BasePage
 
 object ViewSupportingDocuments extends BasePage {
 
-  override def pageUrl: String                  = "view/supporting-documents"
+  override def pageUrl: String   = "view/supporting-documents"
   override def pageTitle: String = "Your uploaded files - EU VAT - GOV.UK"
-  
+
 }
