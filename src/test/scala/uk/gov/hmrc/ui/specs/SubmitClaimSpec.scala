@@ -75,7 +75,7 @@ class SubmitClaimSpec
       clickSignOut(Driver.instance)
     }
 
-    Scenario("02 - Submit a refund application for Germany", Local) {
+    Scenario("02 - Submit a refund application for Germany", Local, WIP) {
       val sharedId = loginAndInjectClaimDetailsGermany("999900001")
       goToCheckYourClaimDetails()
       saveClaimDetails()

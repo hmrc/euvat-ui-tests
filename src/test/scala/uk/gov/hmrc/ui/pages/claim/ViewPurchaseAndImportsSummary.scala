@@ -20,7 +20,7 @@ import uk.gov.hmrc.ui.pages.BasePage
 
 object ViewPurchaseAndImportsSummary extends BasePage {
 
-  override def pageUrl: String = "view/purchases-imports"
+  override def pageUrl: String                  = "view/purchases-imports"
   override def pageTitle(args: String*): String = {
     val count = args.head.toInt
     val noun  = if (count == 1) "item" else "items"
