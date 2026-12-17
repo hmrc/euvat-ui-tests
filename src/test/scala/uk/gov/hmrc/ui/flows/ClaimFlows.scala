@@ -24,7 +24,7 @@ trait ClaimFlows extends FlowLogging {
 
   def addClaimDetails(data: ClaimData): Unit = {
     logStep("I add claim details")
-    ClaimAnEUVATRefund.continue()
+    ClaimAnEUVATRefund.start()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     MakeEuvatClaim.clickLinkByText("Claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
@@ -190,7 +190,7 @@ trait ClaimFlows extends FlowLogging {
 
   def addClaimDetailsErrors(data: ClaimData): Unit = {
     logStep("I add member state for refund period validation")
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+    ClaimAnEUVATRefund.start()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     MakeEuvatClaim.clickLinkByText("Claim details")
     EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
@@ -209,7 +209,7 @@ trait ClaimFlows extends FlowLogging {
     val sharedId = AuthorityWizard.login("Organisation", vrn)
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
     CacheHelper.submitUserAnswers("claimDetails.json", sharedId)
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+    ClaimAnEUVATRefund.start()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     sharedId
   }
@@ -219,7 +219,7 @@ trait ClaimFlows extends FlowLogging {
     val sharedId = AuthorityWizard.login("Organisation", vrn)
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
     CacheHelper.submitUserAnswers("claimDetailsGermany.json", sharedId)
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+    ClaimAnEUVATRefund.start()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     sharedId
   }

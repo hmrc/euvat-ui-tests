@@ -53,7 +53,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
 
   def addClaimDetailsWelsh(data: ClaimData, config: WelshVerificationConfig): Unit = {
     logStep("I add claim details")
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+    ClaimAnEUVATRefund.start()
 
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     MakeEuvatClaim.clickLinkByPartialText("CYM")
@@ -253,7 +253,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
 
   def addClaimDetailsWelshFormat(data: ClaimData, config: WelshVerificationConfig): Unit = {
     logStep("I add claim details")
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+    ClaimAnEUVATRefund.start()
 
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     MakeEuvatClaim.clickLinkByText("Claim details")
@@ -359,7 +359,7 @@ trait ClaimFlowsWelsh extends FlowLogging {
 
   def addClaimDetailsWelshLength(data: ClaimData, config: WelshVerificationConfig): Unit = {
     logStep("I add claim details")
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+    ClaimAnEUVATRefund.start()
 
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
     MakeEuvatClaim.clickLinkByText("Claim details")

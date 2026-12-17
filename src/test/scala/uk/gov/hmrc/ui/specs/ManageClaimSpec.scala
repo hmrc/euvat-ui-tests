@@ -49,9 +49,9 @@ class ManageClaimSpec
     cleanupDatabaseIfNotStub()
   }
 
-  Feature("Make a new EUVAT claim - New end to end submission") {
+  Feature("Manage an EUVAT claim") {
 
-    Scenario("01 - Submit an end to end refund request", Jenkins, Local, WIP) {
+    Scenario("01 - View a summary of a submitted claim", Jenkins, Local) {
       loginAndManageClaim("999900001")
       viewSubmittedClaim()
 

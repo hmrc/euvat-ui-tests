@@ -16,11 +16,17 @@
 
 package uk.gov.hmrc.ui.pages
 
+import org.openqa.selenium.By
+
 object ClaimAnEUVATRefund extends BasePage {
 
   override def pageUrl: String = "claim-eu-vat-refund"
 
   override def pageTitle: String = "Claim an EU VAT refund - EU VAT - GOV.UK"
+
+  val btnStart = "#main-content > div > div > div:nth-child(1) > div > a"
+
+  def start(): Unit = clickWithRetry(By.cssSelector(btnStart))
 
   def clickClaimActionLink(reference: String, status: String, action: String): this.type = {
     val xpath =

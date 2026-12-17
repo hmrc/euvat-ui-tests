@@ -164,7 +164,7 @@ class PurchaseCodeMappingSpec
     AuthorityWizard.login("Organisation", "999900001")
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
 
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+    ClaimAnEUVATRefund.start()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
 
     MakeEuvatClaim.clickLinkByText("Claim details")
