@@ -58,4 +58,11 @@ trait ManageClaimFlows extends FlowLogging {
     ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000567", "Amend in progress", "Delete")
   }
 
+  // There are two links 'View' on the claim summary page
+  def viewPurchaseAndImports(data: ClaimData, itemText: String): Unit = {
+    logStep("I view purchases and imports summary")
+    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
+    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
+  }
+
 }
