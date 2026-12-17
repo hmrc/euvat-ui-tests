@@ -17,7 +17,7 @@
 package uk.gov.hmrc.ui.flows
 
 import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund}
-import uk.gov.hmrc.ui.pages.claim.ClaimSummary
+import uk.gov.hmrc.ui.pages.claim.*
 import uk.gov.hmrc.ui.utils.*
 
 trait ManageClaimFlows extends FlowLogging {
@@ -32,6 +32,13 @@ trait ManageClaimFlows extends FlowLogging {
     logStep("I view claim summary")
     ClaimAnEUVATRefund.clickLinkByText("Manage your claims")
     ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
+  }
+
+  // There are two links 'View' on the claim summary page
+  def viewPurchaseAndImports(data: ClaimData, itemText: String): Unit = {
+    logStep("I view purchases and imports summary")
+    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
+    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
   }
 
 }
