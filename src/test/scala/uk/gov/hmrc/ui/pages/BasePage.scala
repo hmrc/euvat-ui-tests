@@ -24,6 +24,7 @@ import org.scalatest.concurrent.Eventually
 import org.scalatest.matchers.must.Matchers
 import uk.gov.hmrc.selenium.component.PageObject
 import uk.gov.hmrc.selenium.webdriver.Driver
+import uk.gov.hmrc.ui.pages.purchase.PurchaseImportSummary.clickLinkByXpath
 import uk.gov.hmrc.ui.utils.Retry
 
 import java.time.Duration
@@ -384,7 +385,16 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
     assert(found, s"Expected text not found in page body: $expectedText")
   }
 
-  def clickLinkByTextAtIndex(linkText: String, index: Int = 1): Unit =
-    click(By.xpath(s"(//a[normalize-space(text())='$linkText'])[$index]"))
+  // to use when there are multiple similar text links on the page
+  def clickActionLinkByColumn(itemText: String, action: String): this.type = {
+    val xpath =
+      s"""//div[contains(@class,'govuk-summary-list__row')]
+         |[.//dt[normalize-space(.)="$itemText"]]
+         |//a[normalize-space(.)="$action"]""".stripMargin
+        .replace("\n", "")
+
+    clickLinkByXpath(xpath)
+    this
+  }
 
 }
