@@ -38,7 +38,7 @@ trait ManageClaimFlows extends FlowLogging {
   def viewPurchaseAndImports(data: ClaimData): Unit = {
     logStep("I view purchases and imports summary")
     ClaimSummary.clickLinkByTextAtIndex("View", 1)
-    ViewPurchaseAndImportsSummary.verifyPageTitle(ClaimSummary.pageTitle)
+    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
   }
 
 }
