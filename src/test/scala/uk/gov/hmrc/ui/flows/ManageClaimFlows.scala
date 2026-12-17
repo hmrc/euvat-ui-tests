@@ -34,7 +34,7 @@ trait ManageClaimFlows extends FlowLogging {
     ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
   }
 
-  //There are two links 'View' on the page
+  //There are two links 'View' on the claim summary page
   def viewPurchaseAndImports(data: ClaimData): Unit = {
     logStep("I view purchases and imports summary")
     ClaimSummary.clickLinkByTextAtIndex("View", 1)
