@@ -24,7 +24,6 @@ import org.scalatest.concurrent.Eventually
 import org.scalatest.matchers.must.Matchers
 import uk.gov.hmrc.selenium.component.PageObject
 import uk.gov.hmrc.selenium.webdriver.Driver
-import uk.gov.hmrc.ui.pages.purchase.PurchaseImportSummary.clickLinkByXpath
 import uk.gov.hmrc.ui.utils.Retry
 
 import java.time.Duration
