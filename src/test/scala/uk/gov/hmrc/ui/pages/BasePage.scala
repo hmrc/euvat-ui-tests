@@ -384,4 +384,7 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
     assert(found, s"Expected text not found in page body: $expectedText")
   }
 
+  def clickLinkByTextAtIndex(linkText: String, index: Int = 1): Unit =
+    click(By.xpath(s"(//a[normalize-space(text())='$linkText'])[$index]"))
+
 }
