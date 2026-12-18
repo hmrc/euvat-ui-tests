@@ -46,7 +46,6 @@ class ManageClaimSpec
   override def beforeEach(): Unit = {
     super.beforeEach()
     dropMongoCollections()
-    cleanupDatabaseIfNotStub()
   }
 
   Feature("Manage an EUVAT claim") {
