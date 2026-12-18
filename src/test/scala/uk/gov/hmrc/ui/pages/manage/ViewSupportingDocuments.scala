@@ -14,11 +14,11 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.ui.pages.claim
+package uk.gov.hmrc.ui.pages.manage
 
 import uk.gov.hmrc.ui.pages.BasePage
 
-object ViewSupportingDocuments extends BasePage {
+object ViewSupportingDocumentsSummary extends BasePage {
 
   override def pageUrl: String   = "view/supporting-documents"
   override def pageTitle: String = "Your uploaded files - EU VAT - GOV.UK"

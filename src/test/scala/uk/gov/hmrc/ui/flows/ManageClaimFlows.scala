@@ -17,6 +17,7 @@
 package uk.gov.hmrc.ui.flows
 
 import uk.gov.hmrc.ui.pages.*
+import uk.gov.hmrc.ui.pages.manage.*
 import uk.gov.hmrc.ui.utils.*
 
 trait ManageClaimFlows extends FlowLogging {
@@ -30,9 +31,12 @@ trait ManageClaimFlows extends FlowLogging {
   def viewSubmittedClaim(): Unit = {
     logStep("I view a submitted claim")
     ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000789", "Submitted", "View")
-//    ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
-//    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
-//    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
+    ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
+    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
+    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
+    ViewPurchaseAndImportsSummary.navigateBackTo(ClaimSummary.pageTitle)
+    ClaimSummary.clickActionLinkByColumn("Supporting documents", "View")
+    ViewSupportingDocumentsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
   }
 
   def amendSubmittedClaim(): Unit = {
@@ -58,13 +62,6 @@ trait ManageClaimFlows extends FlowLogging {
   def deleteAmendInProgressClaim(): Unit = {
     logStep("I delete an amend in-progress claim")
     ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000567", "Amend in progress", "Delete")
-  }
-
-  // There are two links 'View' on the claim summary page
-  def viewSupportingDocuments(data: ClaimData, itemText: String): Unit = {
-    logStep("I view purchases and imports summary")
-    ClaimSummary.clickActionLinkByColumn("Supporting documents", "View")
-    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
   }
 
 }
