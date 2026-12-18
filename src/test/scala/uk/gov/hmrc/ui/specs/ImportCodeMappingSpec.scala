@@ -164,7 +164,7 @@ class ImportCodeMappingSpec
   private def navigateToImportType(countryName: String): Unit = {
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
 
-    ClaimAnEUVATRefund.clickLinkByText("Make a claim for an EU VAT refund")
+    ClaimAnEUVATRefund.start()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
 
     MakeEuvatClaim.clickLinkByText("Claim details")

@@ -16,29 +16,48 @@
 
 package uk.gov.hmrc.ui.flows
 
-import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund}
-import uk.gov.hmrc.ui.pages.claim.*
+import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.utils.*
 
 trait ManageClaimFlows extends FlowLogging {
 
-  def loginAndManageAClaim(vrn: String): Unit = {
+  def loginAndManageClaim(vrn: String): Unit = {
     logStep("I login and manage a claim")
     AuthorityWizard.login("Organisation", vrn)
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
   }
 
-  def amendClaim(data: ClaimData): Unit = {
-    logStep("I view claim summary")
-    ClaimAnEUVATRefund.clickLinkByText("Manage your claims")
-    ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
+  def viewSubmittedClaim(): Unit = {
+    logStep("I view a submitted claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000789", "Submitted", "View")
+//    ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
+//    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
+//    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
   }
 
-  // There are two links 'View' on the claim summary page
-  def viewPurchaseAndImports(data: ClaimData, itemText: String): Unit = {
-    logStep("I view purchases and imports summary")
-    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
-    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
+  def amendSubmittedClaim(): Unit = {
+    logStep("I amend a submitted claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000789", "Submitted", "Amend")
+  }
+
+  def viewInProgressClaim(): Unit = {
+    logStep("I view an in-progress claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("Details not added", "In progress", "View")
+  }
+
+  def deleteInProgressClaim(): Unit = {
+    logStep("I delete an in-progress claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("Details not added", "In progress", "Delete")
+  }
+
+  def viewAmendInProgressClaim(): Unit = {
+    logStep("I view an amend in-progress claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000567", "Amend in progress", "View")
+  }
+
+  def deleteAmendInProgressClaim(): Unit = {
+    logStep("I delete an amend in-progress claim")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000567", "Amend in progress", "Delete")
   }
 
   // There are two links 'View' on the claim summary page

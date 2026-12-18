@@ -41,7 +41,8 @@ class CreateE2ERefundSpec
     with ImportFlows
     with BankFlows
     with SupportingDocumentsFlows
-    with SubmissionFlows {
+    with SubmissionFlows
+    with ManageClaimFlows {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -52,7 +53,7 @@ class CreateE2ERefundSpec
   Feature("Make a new EUVAT claim - New end to end submission") {
 
     Scenario("01 - Submit an end to end refund request", Jenkins, Local) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetails(croatiaClaim)
       changeEUMemberState("Estonia")
       saveClaimDetails()
@@ -94,7 +95,7 @@ class CreateE2ERefundSpec
     }
 
     Scenario("02 - Submit an end to end refund request for Germany", Jenkins, Local) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetails(germanyClaim)
       saveClaimDetails()
       changeClaimDetailsAddSicCodesAfterSave()

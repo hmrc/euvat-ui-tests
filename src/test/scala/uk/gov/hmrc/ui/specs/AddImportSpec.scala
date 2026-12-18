@@ -38,7 +38,8 @@ class AddImportSpec
     with DatabaseHelper
     with ClaimFlows
     with PurchaseFlows
-    with ImportFlows {
+    with ImportFlows
+    with ManageClaimFlows {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -91,7 +92,7 @@ class AddImportSpec
     }
 
     Scenario("03 - Change your answers for an Import refund request", Jenkins, Local) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetails(estoniaClaim)
       saveClaimDetails()
 

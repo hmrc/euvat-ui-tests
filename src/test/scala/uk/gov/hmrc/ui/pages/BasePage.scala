@@ -275,31 +275,24 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
       .asInstanceOf[JavascriptExecutor]
       .executeScript("arguments[0].scrollIntoView({block:'center'});", element)
 
-  private def clickWithRetry(by: By, timeoutSeconds: Long = 15, maxRetries: Int = 3): Unit = {
+  protected def clickWithRetry(by: By, timeoutSeconds: Long = 15, maxRetries: Int = 3): Unit = {
     val wait = new WebDriverWait(driver, Duration.ofSeconds(timeoutSeconds))
     wait.pollingEvery(Duration.ofMillis(300))
     wait.ignoring(classOf[StaleElementReferenceException])
 
-    var lastError: Throwable = null
-    var clicked              = false
-
-    (1 to maxRetries).foreach { _ =>
-      if (!clicked) {
-        try {
-          val element = wait.until(ExpectedConditions.elementToBeClickable(by))
-          scrollIntoView(element)
-          element.click()
-          clicked = true
-        } catch {
-          case e @ (_: StaleElementReferenceException | _: TimeoutException | _: ElementClickInterceptedException) =>
-            lastError = e
-        }
+    @annotation.tailrec
+    def attempt(remaining: Int): Unit =
+      try {
+        val element = wait.until(ExpectedConditions.elementToBeClickable(by))
+        scrollIntoView(element)
+        element.click()
+      } catch {
+        case e @ (_: StaleElementReferenceException | _: TimeoutException | _: ElementClickInterceptedException) =>
+          if (remaining > 1) attempt(remaining - 1)
+          else throw new RuntimeException(s"Failed to click element: $by after retries", e)
       }
-    }
 
-    if (!clicked) {
-      throw new RuntimeException(s"Failed to click element: $by after retries", lastError)
-    }
+    attempt(maxRetries)
   }
 
   def clickByXpath(xpath: String): Unit = clickBy(By.xpath(xpath))
