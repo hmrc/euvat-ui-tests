@@ -39,7 +39,8 @@ class WelshFormatValidationSpec
     with ClaimFlows
     with ClaimFlowsWelsh
     with PurchaseFlows
-    with PurchaseFlowsWelsh {
+    with PurchaseFlowsWelsh
+    with ManageClaimFlows {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -64,7 +65,7 @@ class WelshFormatValidationSpec
   Feature("Validate Welsh content - Incorrect format") {
 
     Scenario("01 - Validate Welsh content", Welsh) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetailsWelshFormat(croatiaClaim, formatWelshPages)
       saveClaimDetails()
 
@@ -77,7 +78,7 @@ class WelshFormatValidationSpec
     }
 
     Scenario("02 - Validate Welsh content for Germany - Incorrect format", Welsh) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetails(germanyClaim)
       saveClaimDetails()
 

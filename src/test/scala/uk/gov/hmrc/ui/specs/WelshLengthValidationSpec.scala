@@ -39,7 +39,8 @@ class WelshLengthValidationSpec
     with ClaimFlows
     with ClaimFlowsWelsh
     with PurchaseFlows
-    with PurchaseFlowsWelsh {
+    with PurchaseFlowsWelsh
+    with ManageClaimFlows {
 
   override def beforeEach(): Unit = {
     super.beforeEach()
@@ -64,7 +65,7 @@ class WelshLengthValidationSpec
   Feature("Validate Welsh content - Incorrect length") {
 
     Scenario("01 - Validate Welsh content", Welsh) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetailsWelshLength(croatiaClaim, lengthWelshPages)
       saveClaimDetails()
 
@@ -77,7 +78,7 @@ class WelshLengthValidationSpec
     }
 
     Scenario("02 - Validate Welsh content for Germany - Incorrect length", Welsh) {
-      loginAndOpenClaim("999900001")
+      loginAndManageClaim("999900001")
       addClaimDetails(germanyClaim)
       saveClaimDetails()
 
