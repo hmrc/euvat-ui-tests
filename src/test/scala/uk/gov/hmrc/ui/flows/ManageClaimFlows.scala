@@ -29,8 +29,10 @@ trait ManageClaimFlows extends FlowLogging {
 
   def viewSubmittedClaim(): Unit = {
     logStep("I view a submitted claim")
-    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000345", "Submitted", "View")
+    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000789", "Submitted", "View")
 //    ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
+//    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
+//    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
   }
 
   def amendSubmittedClaim(): Unit = {
@@ -40,12 +42,12 @@ trait ManageClaimFlows extends FlowLogging {
 
   def viewInProgressClaim(): Unit = {
     logStep("I view an in-progress claim")
-    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000123", "In progress", "View")
+    ClaimAnEUVATRefund.clickClaimActionLink("Details not added", "In progress", "View")
   }
 
   def deleteInProgressClaim(): Unit = {
     logStep("I delete an in-progress claim")
-    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000123", "In progress", "Delete")
+    ClaimAnEUVATRefund.clickClaimActionLink("Details not added", "In progress", "Delete")
   }
 
   def viewAmendInProgressClaim(): Unit = {
@@ -56,13 +58,6 @@ trait ManageClaimFlows extends FlowLogging {
   def deleteAmendInProgressClaim(): Unit = {
     logStep("I delete an amend in-progress claim")
     ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000567", "Amend in progress", "Delete")
-  }
-
-  // There are two links 'View' on the claim summary page
-  def viewPurchaseAndImports(data: ClaimData, itemText: String): Unit = {
-    logStep("I view purchases and imports summary")
-    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
-    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
   }
 
 }

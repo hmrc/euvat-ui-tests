@@ -52,7 +52,7 @@ class CreateE2ERefundSpec
 
   Feature("Make a new EUVAT claim - New end to end submission") {
 
-    Scenario("01 - Submit an end to end refund request", Jenkins, Local, WIP) {
+    Scenario("01 - Submit an end to end refund request", Jenkins, Local) {
       loginAndManageClaim("999900001")
       addClaimDetails(croatiaClaim)
       changeEUMemberState("Estonia")

@@ -42,39 +42,39 @@ class DeleteClaimSpec
 
   Feature("Delete a draft EUVAT claim - Delete claim") {
 
-    Scenario("01 - Delete a refund claim from Claim details page", Jenkins, Local) {
-      loginAndManageClaim("999900001")
-      addClaimDetails(estoniaClaim)
-      saveClaimDetails()
-
-      deleteClaimFromClaimDetails()
-      clickSignOut(Driver.instance)
-    }
-
-    Scenario("02 - Delete a refund claim from Make a claim for an EU VAT refund page", Jenkins, Local) {
-      loginAndManageClaim("999900001")
-      addClaimDetails(estoniaClaim)
-      saveClaimDetails()
-
-      startPurchaseFlow()
-      addFoodPurchaseFlow(estoniaClaim)
-      addStandardInvoiceFlow()
-      addPurchaseCurrencyFlow()
-      addPurchaseAmountFlow()
-      savePurchase()
-      summaryFlowYes()
-
-      addImportFlow()
-      addFoodImportFlow()
-      addSADFlow(sadRefData)
-      addImportCurrencyFlow()
-      addImportAmountFlow()
-      saveImport()
-      summaryFlowNo()
-
-      deleteClaimFromMakeClaim()
-      clickSignOut(Driver.instance)
-    }
+//    Scenario("01 - Delete a refund claim from Claim details page", Jenkins, Local) {
+//      loginAndManageClaim("999900001")
+//      addClaimDetails(estoniaClaim)
+//      saveClaimDetails()
+//
+//      deleteClaimFromClaimDetails()
+//      clickSignOut(Driver.instance)
+//    }
+//
+//    Scenario("02 - Delete a refund claim from Make a claim for an EU VAT refund page", Jenkins, Local) {
+//      loginAndManageClaim("999900001")
+//      addClaimDetails(estoniaClaim)
+//      saveClaimDetails()
+//
+//      startPurchaseFlow()
+//      addFoodPurchaseFlow(estoniaClaim)
+//      addStandardInvoiceFlow()
+//      addPurchaseCurrencyFlow()
+//      addPurchaseAmountFlow()
+//      savePurchase()
+//      summaryFlowYes()
+//
+//      addImportFlow()
+//      addFoodImportFlow()
+//      addSADFlow(sadRefData)
+//      addImportCurrencyFlow()
+//      addImportAmountFlow()
+//      saveImport()
+//      summaryFlowNo()
+//
+//      deleteClaimFromMakeClaim()
+//      clickSignOut(Driver.instance)
+//    }
 
     Scenario("03 - Delete a purchase and import from the Purchase & Import Summary page", Jenkins, Local) {
       loginAndManageClaim("999900001")

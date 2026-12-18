@@ -53,6 +53,7 @@ class ErrorSpec
       loginAndManageClaim("999900002")
       addClaimDetailsErrors(croatiaClaim)
 
+      RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
       RefundPeriod.submitRefundPeriodUsingDynamicValidYear("02", "01")
       RefundPeriod.errorSummaryDisplayed("Refund period start date must be earlier than the refund period end date")
       RefundPeriod.errorMessageDisplayed("Refund period start date must be earlier than the refund period end date")
@@ -102,16 +103,20 @@ class ErrorSpec
     Scenario("02 - Validate a duplicate draft refund from the EU member state page", Jenkins, Local, Error) {
       loginAndManageClaim("999900003")
       addClaimDetailsErrors(austriaClaim)
-      EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
-      EUMemberState.selectCountry("Austria")
       EUMemberState.errorSummaryDisplayed("You cannot have more than one draft claim for each EU member state")
       EUMemberState.errorMessageDisplayed("You cannot have more than one draft claim for each EU member state")
       clickSignOut(Driver.instance)
     }
 
-    Scenario("03 - Validate VAT registration start (01/05/2026) and end date (31/07/2026)", Jenkins, Local, Error) {
+    Scenario(
+      "03 - Validate VAT registration start (01/05/2026) and end date (31/07/2026)",
+      Jenkins,
+      Local,
+      Error
+    ) {
       loginAndManageClaim("999900004")
       addClaimDetailsErrors(croatiaClaim)
+      RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
       RefundPeriod.submitRefundPeriod("01", "2026", "07", "2026")
       RefundPeriod.errorSummaryDisplayed(
         "Refund period start date must be within three months before or anytime after the VAT registration date if you did not register for VAT during the first quarter"

@@ -200,8 +200,6 @@ trait ClaimFlows extends FlowLogging {
       Language.verifyPageTitle(Language.pageTitle)
       Language.selectLanguage(lang)
     }
-
-    RefundPeriod.verifyPageTitle(RefundPeriod.pageTitle)
   }
 
   def loginAndInjectClaimDetails(vrn: String): String = {
