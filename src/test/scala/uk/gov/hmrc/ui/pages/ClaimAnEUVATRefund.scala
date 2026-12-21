@@ -28,10 +28,12 @@ object ClaimAnEUVATRefund extends BasePage {
 
   def start(): Unit = clickWithRetry(By.cssSelector(btnStart))
 
-  def clickClaimActionLink(reference: String, status: String, action: String): this.type = {
+  def clickClaimActionLink(country: String, reference: String, status: String, action: String): this.type = {
     val xpath =
       s"""//table[contains(@class,'govuk-table')]
          |//tbody/tr[
+         |  ./td[1][normalize-space(.)="$country"]
+         |  and
          |  ./td[3][normalize-space(.)="$reference"]
          |  and
          |  ./td[4][normalize-space(.)="$status" or .//strong[normalize-space(.)="$status"]]
