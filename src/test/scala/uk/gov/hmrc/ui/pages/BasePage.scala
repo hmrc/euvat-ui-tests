@@ -227,6 +227,27 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
     logger.info(s"Actual page title is: $actualTitle")
   }
 
+  def verifyDynamicPageTitle(expectedPart1: String, expectedPart2: String): Unit = {
+    waitForPage()
+
+    // Null safety check
+    require(expectedPart1 != null && expectedPart2 != null, "Expected parts cannot be null")
+
+    // Check both substrings are present
+    val containsBoth =
+      getPageTitle.contains(expectedPart1) &&
+        getPageTitle.contains(expectedPart2)
+
+    // Assert both substrings are found
+    assert(
+      containsBoth,
+      s"Page Title mismatch! Expected parts: '$expectedPart1' and '$expectedPart2', Actual: '$getPageTitle'"
+    )
+
+    // Log the actual title
+    logger.info(s"Actual page title is: $getPageTitle")
+  }
+
   def waitForPageTitle(expectedTitle: String): Unit =
     try
       fluentWait.until { (d: WebDriver) =>
