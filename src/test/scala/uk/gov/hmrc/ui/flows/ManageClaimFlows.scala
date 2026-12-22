@@ -17,7 +17,6 @@
 package uk.gov.hmrc.ui.flows
 
 import uk.gov.hmrc.ui.pages.*
-import uk.gov.hmrc.ui.pages.manage.*
 import uk.gov.hmrc.ui.utils.*
 
 trait ManageClaimFlows extends FlowLogging {
