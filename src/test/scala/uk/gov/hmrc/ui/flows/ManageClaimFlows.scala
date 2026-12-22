@@ -31,12 +31,12 @@ trait ManageClaimFlows extends FlowLogging {
   def viewSubmittedClaim(): Unit = {
     logStep("I view a submitted claim")
     ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000789", "Submitted", "View")
-//    ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
-//    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
-//    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
-//    ViewPurchaseAndImportsSummary.navigateBackTo(ClaimSummary.pageTitle)
-//    ClaimSummary.clickActionLinkByColumn("Supporting documents", "View")
-//    ViewSupportingDocumentsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
+    ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
+    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
+    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle("2"))
+    ViewPurchaseAndImportsSummary.navigateBackTo(ClaimSummary.pageTitle)
+    ClaimSummary.clickActionLinkByColumn("Supporting documents", "View")
+    ViewSupportingDocumentsSummary.verifyPageTitle(ViewSupportingDocumentsSummary.pageTitle)
   }
 
   def amendSubmittedClaim(): Unit = {

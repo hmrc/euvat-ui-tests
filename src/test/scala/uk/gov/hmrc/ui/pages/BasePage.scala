@@ -380,9 +380,10 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
   // to use when there are multiple similar text links on the page
   def clickActionLinkByColumn(itemText: String, action: String): this.type = {
     val xpath =
-      s"""//div[contains(@class,'govuk-summary-list__row')]
-         |[.//dt[normalize-space(.)="$itemText"]]
-         |//a[normalize-space(.)="$action"]""".stripMargin
+      s"""//div[contains(@class,'govuk-summary-card')]
+         |[.//h2[normalize-space(.)="$itemText"]]
+         |//div[contains(@class,'summary-card__actions')]
+         |//a[text()[normalize-space(.)="$action"]]""".stripMargin
         .replace("\n", "")
 
     clickLinkByXpath(xpath)
