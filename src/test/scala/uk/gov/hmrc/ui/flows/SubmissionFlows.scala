@@ -16,8 +16,8 @@
 
 package uk.gov.hmrc.ui.flows
 
-import uk.gov.hmrc.ui.pages.submitClaim.*
 import uk.gov.hmrc.ui.pages.claim.MakeEuvatClaim
+import uk.gov.hmrc.ui.pages.submitClaim.*
 import uk.gov.hmrc.ui.utils.*
 
 trait SubmissionFlows extends FlowLogging {
