@@ -17,6 +17,7 @@
 package uk.gov.hmrc.ui.flows
 
 import uk.gov.hmrc.ui.pages.*
+import uk.gov.hmrc.ui.pages.manage.*
 import uk.gov.hmrc.ui.utils.*
 
 trait ManageClaimFlows extends FlowLogging {
@@ -30,11 +31,11 @@ trait ManageClaimFlows extends FlowLogging {
   def viewSubmittedClaim(): Unit = {
     logStep("I view a submitted claim")
     ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000789", "Submitted", "View")
-//    ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
-//    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
-//    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
-//    ViewPurchaseAndImportsSummary.clickActionLinkByColumn("Import (Food, drink and restaurant services)", "View")
-//    SavedImport.verifyPageTitle(SavedImport.pageTitle)
+    ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
+    ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
+    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
+    ViewPurchaseAndImportsSummary.clickActionLinkByColumn("Import (Food, drink and restaurant services)", "View")
+    SavedImport.verifyPageTitle(SavedImport.pageTitle)
   }
 
   def amendSubmittedClaim(): Unit = {
