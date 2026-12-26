@@ -227,6 +227,27 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
     logger.info(s"Actual page title is: $actualTitle")
   }
 
+  def verifyDynamicPageTitle(expectedPart1: String, expectedPart2: String): Unit = {
+    waitForPage()
+
+    // Null safety check
+    require(expectedPart1 != null && expectedPart2 != null, "Expected parts cannot be null")
+
+    // Check both substrings are present
+    val containsBoth =
+      getPageTitle.contains(expectedPart1) &&
+        getPageTitle.contains(expectedPart2)
+
+    // Assert both substrings are found
+    assert(
+      containsBoth,
+      s"Page Title mismatch! Expected parts: '$expectedPart1' and '$expectedPart2', Actual: '$getPageTitle'"
+    )
+
+    // Log the actual title
+    logger.info(s"Actual page title is: $getPageTitle")
+  }
+
   def waitForPageTitle(expectedTitle: String): Unit =
     try
       fluentWait.until { (d: WebDriver) =>
@@ -380,9 +401,10 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
   // to use when there are multiple similar text links on the page
   def clickActionLinkByColumn(itemText: String, action: String): this.type = {
     val xpath =
-      s"""//div[contains(@class,'govuk-summary-list__row')]
-         |[.//dt[normalize-space(.)="$itemText"]]
-         |//a[normalize-space(.)="$action"]""".stripMargin
+      s"""//div[contains(@class,'govuk-summary-card')]
+         |[.//h2[normalize-space(.)="$itemText"]]
+         |//div[contains(@class,'summary-card__actions')]
+         |//a[text()[normalize-space(.)="$action"]]""".stripMargin
         .replace("\n", "")
 
     clickLinkByXpath(xpath)

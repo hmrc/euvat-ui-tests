@@ -18,7 +18,7 @@ package uk.gov.hmrc.ui.pages.manage
 
 import uk.gov.hmrc.ui.pages.BasePage
 
-object SavedImport extends BasePage {
+object ViewImportDetails extends BasePage {
 
   override def pageUrl: String = "/import/view"
 

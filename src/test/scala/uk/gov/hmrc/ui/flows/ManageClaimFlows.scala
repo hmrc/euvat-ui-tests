@@ -29,38 +29,45 @@ trait ManageClaimFlows extends FlowLogging {
   }
 
   def viewSubmittedClaim(): Unit = {
-    logStep("I view a submitted claim")
-    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000789", "Submitted", "View")
+    logStep("I view a Submitted claim for Finland")
+    ClaimAnEUVATRefund.clickClaimActionLink("Finland", "GB0000000000000108", "Submitted", "View")
     ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
     ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
-    ViewPurchaseAndImportsSummary.verifyPageTitle(ViewPurchaseAndImportsSummary.pageTitle)
+    ViewPurchaseAndImportsSummary.verifyDynamicPageTitle(
+      ViewPurchaseAndImportsSummary.titlePart1,
+      ViewPurchaseAndImportsSummary.titlePart2
+    )
     ViewPurchaseAndImportsSummary.clickActionLinkByColumn("Import (Food, drink and restaurant services)", "View")
-    SavedImport.verifyPageTitle(SavedImport.pageTitle)
+    ViewImportDetails.verifyPageTitle(ViewImportDetails.pageTitle)
+    ViewImportDetails.navigateBackTo(ViewPurchaseAndImportsSummary.pageTitle)
+    ViewPurchaseAndImportsSummary.navigateBackTo(ClaimSummary.pageTitle)
+    ClaimSummary.clickActionLinkByColumn("Supporting documents", "View")
+    ViewSupportingDocumentsSummary.verifyPageTitle(ViewSupportingDocumentsSummary.pageTitle)
   }
 
   def amendSubmittedClaim(): Unit = {
-    logStep("I amend a submitted claim")
-    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000789", "Submitted", "Amend")
+    logStep("I amend a Submitted claim for Finland")
+    ClaimAnEUVATRefund.clickClaimActionLink("Finland", "GB0000000000000108", "Submitted", "Amend")
   }
 
   def viewInProgressClaim(): Unit = {
-    logStep("I view an in-progress claim")
-    ClaimAnEUVATRefund.clickClaimActionLink("Details not added", "In progress", "View")
+    logStep("I view an In-progress claim for Latvia")
+    ClaimAnEUVATRefund.clickClaimActionLink("Latvia", "Details not added", "In progress", "View")
   }
 
   def deleteInProgressClaim(): Unit = {
-    logStep("I delete an in-progress claim")
-    ClaimAnEUVATRefund.clickClaimActionLink("Details not added", "In progress", "Delete")
+    logStep("I delete an In-progress claim for Latvia")
+    ClaimAnEUVATRefund.clickClaimActionLink("Latvia", "Details not added", "In progress", "Delete")
   }
 
   def viewAmendInProgressClaim(): Unit = {
-    logStep("I view an amend in-progress claim")
-    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000567", "Amend in progress", "View")
+    logStep("I view an Amend in-progress claim for Monaco")
+    ClaimAnEUVATRefund.clickClaimActionLink("Monaco", "XI0000000001568048", "Amend in progress", "Delete")
   }
 
   def deleteAmendInProgressClaim(): Unit = {
-    logStep("I delete an amend in-progress claim")
-    ClaimAnEUVATRefund.clickClaimActionLink("GB0000000000000567", "Amend in progress", "Delete")
+    logStep("I delete an Amend in-progress claim for Monaco")
+    ClaimAnEUVATRefund.clickClaimActionLink("Monaco", "XI0000000001568048", "Amend in progress", "Delete")
   }
 
 }
