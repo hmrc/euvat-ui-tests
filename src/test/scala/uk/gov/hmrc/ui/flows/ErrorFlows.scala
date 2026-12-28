@@ -16,10 +16,9 @@
 
 package uk.gov.hmrc.ui.flows
 
-import uk.gov.hmrc.ui.pages.claim.MakeEuvatClaim
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.*
-import uk.gov.hmrc.ui.utils.{CacheHelper, FlowLogging}
+import uk.gov.hmrc.ui.utils.FlowLogging
 
 trait ErrorFlows extends FlowLogging {
 
@@ -43,25 +42,30 @@ trait ErrorFlows extends FlowLogging {
     RefundPeriod.errorSummaryDisplayed("Refund period start date must be earlier than the refund period end date")
     RefundPeriod.errorMessageDisplayed("Refund period start date must be earlier than the refund period end date")
 
+//    Refund period too short
     RefundPeriod.submitRefundPeriodUsingDynamicValidYear("01", "02")
-    CheckRefundPeriod.verifyPageTitle(CheckRefundPeriod.pageTitle)
-    CheckRefundPeriod.clickLinkByText("No, change the refund period")
+    CheckRefundTooShort.verifyPageTitle(CheckRefundTooShort.pageTitle)
+    CheckRefundTooShort.textDisplayed(
+      CheckRefundTooShort.checkRefundPeriodTooShort()
+    )
+    CheckRefundTooShort.clickLinkByText("No, change the refund period")
 
     RefundPeriod.submitRefundPeriodUsingStartLastYear("01", "02")
     RefundPeriod.errorSummaryDisplayed("Refund period start date and end date must be in the same calendar year")
     RefundPeriod.errorMessageDisplayed("Refund period start date and end date must be in the same calendar year")
 
+//    30 September rule
     RefundPeriod.submitRefundPeriodUsingTwoYearsAgo("01", "03")
     if (RefundPeriod.isOnOrBefore30September()) {
       CheckRefundStartDate.verifyPageTitle(CheckRefundStartDate.pageTitle)
       CheckRefundStartDate.textDisplayed(
-        RefundPeriod.checkRefundStartDateMessageUsingTwoYearsAgo("01")
+        CheckRefundStartDate.checkRefundStartDateMessageUsingTwoYearsAgo("01")
       )
       CheckRefundStartDate.clickLinkByText("No, change the start date")
     } else {
       CheckRefundStartDate.verifyPageTitle(CheckRefundStartDate.pageTitle)
       CheckRefundStartDate.textDisplayed(
-        RefundPeriod.checkRefundStartDateMessageUsingTwoYearsAgoAndCurrentYear("01")
+        CheckRefundStartDate.checkRefundStartDateMessageUsingTwoYearsAgoAndCurrentYear("01")
       )
       CheckRefundStartDate.clickLinkByText("No, change the start date")
     }
@@ -75,10 +79,11 @@ trait ErrorFlows extends FlowLogging {
       "Refund period start date must be after the VAT registration date if you registered for VAT during the first quarter"
     )
 
+//    End date must be in the past
     RefundPeriod.submitRefundPeriodUsingNextYear("06", "12")
     CheckRefundEndDate.verifyPageTitle(CheckRefundEndDate.pageTitle)
     CheckRefundEndDate.textDisplayed(
-      RefundPeriod.checkRefundEndDateMessageUsingNextYear("12")
+      CheckRefundEndDate.checkRefundEndDateMessageUsingNextYear("12")
     )
     CheckRefundEndDate.continue()
     ContactDetails.verifyPageTitle(ContactDetails.pageTitle)

@@ -18,11 +18,14 @@ package uk.gov.hmrc.ui.pages.claim
 
 import uk.gov.hmrc.ui.pages.BasePage
 
-object CheckRefundPeriod extends BasePage {
+object CheckRefundTooShort extends BasePage {
 
   override def pageUrl: String = "warning/refund-period-too-short"
 
   override def pageTitle: String =
     "Are you sure the refund period is correct? - EU VAT - GOV.UK"
+
+  def checkRefundPeriodTooShort(): String =
+    s"You’ve told us the refund period is less than 3 months. The refund period must be at least 3 months long unless it ends in December."
 
 }

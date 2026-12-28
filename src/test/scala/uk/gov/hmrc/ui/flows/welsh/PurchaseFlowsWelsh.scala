@@ -14,8 +14,9 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.ui.flows
+package uk.gov.hmrc.ui.flows.welsh
 
+import uk.gov.hmrc.ui.flows.WelshVerificationConfig
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.MakeEuvatClaim
 import uk.gov.hmrc.ui.pages.purchase.*

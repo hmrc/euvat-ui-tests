@@ -187,7 +187,7 @@ trait ClaimFlows extends FlowLogging {
     ClaimDetails.saveAndContinue()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
   }
-  
+
   def loginAndInjectClaimDetails(vrn: String): String = {
     logStep("I login and inject claim details")
     val sharedId = AuthorityWizard.login("Organisation", vrn)

@@ -26,7 +26,7 @@ import uk.gov.hmrc.selenium.component.PageObject
 import uk.gov.hmrc.selenium.webdriver.Driver
 import uk.gov.hmrc.ui.utils.Retry
 
-import java.time.Duration
+import java.time.{Duration, LocalDate}
 import java.util.function.Function
 import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
@@ -65,14 +65,14 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
   }
 
   /** Method to input values into month and year fields */
-  def inputMonthAndYear(monthSelector: By, yearSelector: By, monthValue: String, yearValue: String): Unit = {
-    val monthElement = waitForVisibilityOfElement(monthSelector)
-    monthElement.clear()
-    monthElement.sendKeys(monthValue)
-    val yearElement  = waitForVisibilityOfElement(yearSelector)
-    yearElement.clear()
-    yearElement.sendKeys(yearValue)
-  }
+//  def inputMonthAndYear(monthSelector: By, yearSelector: By, monthValue: String, yearValue: String): Unit = {
+//    val monthElement = waitForVisibilityOfElement(monthSelector)
+//    monthElement.clear()
+//    monthElement.sendKeys(monthValue)
+//    val yearElement  = waitForVisibilityOfElement(yearSelector)
+//    yearElement.clear()
+//    yearElement.sendKeys(yearValue)
+//  }
 
   /** Generic click method */
   override def click(selector: By): Unit =
@@ -410,5 +410,15 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
     clickLinkByXpath(xpath)
     this
   }
+
+  def twoYearsAgoString: String = (currentYear - 2).toString
+
+  def currentYear: Int = LocalDate.now().getYear
+
+  def currentYearString: String = currentYear.toString
+
+  def lastYearString: String = (currentYear - 1).toString
+
+  def nextYearString: String = (currentYear + 1).toString
 
 }
