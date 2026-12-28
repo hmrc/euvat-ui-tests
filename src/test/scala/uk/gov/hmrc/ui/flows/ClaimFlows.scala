@@ -187,21 +187,7 @@ trait ClaimFlows extends FlowLogging {
     ClaimDetails.saveAndContinue()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
   }
-
-  def addClaimDetailsErrors(data: ClaimData): Unit = {
-    logStep("I add member state for refund period validation")
-    ClaimAnEUVATRefund.start()
-    MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
-    MakeEuvatClaim.clickLinkByText("Claim details")
-    EUMemberState.verifyPageTitle(EUMemberState.pageTitle)
-    EUMemberState.selectCountry(data.country)
-
-    data.language.foreach { lang =>
-      Language.verifyPageTitle(Language.pageTitle)
-      Language.selectLanguage(lang)
-    }
-  }
-
+  
   def loginAndInjectClaimDetails(vrn: String): String = {
     logStep("I login and inject claim details")
     val sharedId = AuthorityWizard.login("Organisation", vrn)
