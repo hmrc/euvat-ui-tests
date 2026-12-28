@@ -64,16 +64,6 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
     element.sendKeys(value)
   }
 
-  /** Method to input values into month and year fields */
-//  def inputMonthAndYear(monthSelector: By, yearSelector: By, monthValue: String, yearValue: String): Unit = {
-//    val monthElement = waitForVisibilityOfElement(monthSelector)
-//    monthElement.clear()
-//    monthElement.sendKeys(monthValue)
-//    val yearElement  = waitForVisibilityOfElement(yearSelector)
-//    yearElement.clear()
-//    yearElement.sendKeys(yearValue)
-//  }
-
   /** Generic click method */
   override def click(selector: By): Unit =
     clickWithRetry(selector)

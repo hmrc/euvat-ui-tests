@@ -22,7 +22,7 @@ import org.scalatest.verbs.ShouldVerb
 import uk.gov.hmrc.selenium.webdriver.{Browser, Driver, ScreenshotOnFailure}
 import uk.gov.hmrc.ui.flows.*
 import uk.gov.hmrc.ui.flows.TestData.*
-import uk.gov.hmrc.ui.flows.welsh.{ClaimFlowsWelsh, PurchaseFlowsWelsh}
+import uk.gov.hmrc.ui.flows.welsh.*
 import uk.gov.hmrc.ui.specs.BaseSpec
 import uk.gov.hmrc.ui.tags.*
 import uk.gov.hmrc.ui.utils.*
