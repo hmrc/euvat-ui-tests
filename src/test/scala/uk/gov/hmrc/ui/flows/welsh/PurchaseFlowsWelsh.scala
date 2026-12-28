@@ -478,7 +478,10 @@ trait PurchaseFlowsWelsh extends FlowLogging {
 
   def deleteClaimFromSummaryWelsh(itemText: String): Unit = {
     logStep("I delete a Purchase or Import from the Summary page")
-//    PurchaseImportSummary.verifyPageTitle(PurchaseImportSummary.pageTitle("2")) //Cannot run this with the database
+    PurchaseImportSummary.verifyDynamicPageTitle(
+      PurchaseImportSummary.titlePart1,
+      PurchaseImportSummary.titlePart2
+    )
     PurchaseImportSummary.clickActionLink(itemText, "Remove")
     RemoveItem.verifyPageTitle(RemoveItem.pageTitle)
     RemoveItem.continueAsYes()

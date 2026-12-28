@@ -18,7 +18,6 @@ package uk.gov.hmrc.ui.utils.welsh
 
 import org.openqa.selenium.{By, NoSuchElementException}
 import uk.gov.hmrc.ui.pages.BasePage
-import uk.gov.hmrc.ui.utils.welsh.{WelshScreenshotHelper, WelshVerificationReport, WelshVerificationResult}
 
 import scala.jdk.CollectionConverters.*
 import scala.util.control.NonFatal

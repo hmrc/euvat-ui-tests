@@ -16,8 +16,6 @@
 
 package uk.gov.hmrc.ui.utils.welsh
 
-import uk.gov.hmrc.ui.utils.welsh.WelshVerificationResult
-
 import scala.collection.mutable.ListBuffer
 
 final case class WelshVerificationResult(

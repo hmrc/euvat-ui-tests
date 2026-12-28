@@ -18,7 +18,6 @@ package uk.gov.hmrc.ui.utils.welsh
 
 import org.apache.poi.ss.usermodel.{Cell, Row}
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
-import uk.gov.hmrc.ui.utils.welsh.{WelshMessage, WelshPageData}
 
 import java.io.InputStream
 import scala.collection.mutable.ListBuffer
