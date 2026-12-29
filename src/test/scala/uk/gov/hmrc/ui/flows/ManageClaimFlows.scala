@@ -37,9 +37,14 @@ trait ManageClaimFlows extends FlowLogging {
       ViewPurchaseAndImportsSummary.titlePart1,
       ViewPurchaseAndImportsSummary.titlePart2
     )
+    ViewPurchaseAndImportsSummary.clickActionLinkByColumn("Purchase (Food, drink and restaurant services)", "View")
+    ViewPurchaseDetails.verifyPageTitle(ViewPurchaseDetails.pageTitle)
+    ViewPurchaseDetails.navigateBackTo(ViewPurchaseAndImportsSummary.pageTitle)
+
     ViewPurchaseAndImportsSummary.clickActionLinkByColumn("Import (Food, drink and restaurant services)", "View")
     ViewImportDetails.verifyPageTitle(ViewImportDetails.pageTitle)
     ViewImportDetails.navigateBackTo(ViewPurchaseAndImportsSummary.pageTitle)
+
     ViewPurchaseAndImportsSummary.navigateBackTo(ClaimSummary.pageTitle)
     ClaimSummary.clickActionLinkByColumn("Supporting documents", "View")
     ViewSupportingDocuments.verifyPageTitle(ViewSupportingDocuments.pageTitle)
