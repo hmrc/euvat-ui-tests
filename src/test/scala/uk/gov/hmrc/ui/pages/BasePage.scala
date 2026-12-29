@@ -53,6 +53,8 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
 
   def pageTitle(args: String*): String = throw new NotImplementedError("Dynamic pageTitle not implemented")
 
+  def partialPageTitle: String = throw new NotImplementedError("Static partialPageTitle not implemented")
+
   /** Wait for visibility of an element */
   def waitForVisibilityOfElement(selector: By): WebElement =
     w.until(ExpectedConditions.visibilityOfElementLocated(selector))
@@ -237,6 +239,43 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
     // Log the actual title
     logger.info(s"Actual page title is: $getPageTitle")
   }
+
+  def verifyPartialPageTitle(expectedTitle: String): Unit = {
+    waitForPartialPageTitle(expectedTitle)
+
+    val actualTitle = getPageTitle
+    assert(
+      actualTitle.endsWith(expectedTitle),
+      s"Page title mismatch! Expected to end with: $expectedTitle, Actual: $actualTitle, Url: $getCurrentUrlInBrowser"
+    )
+
+    logger.info(s"Actual page title is: $actualTitle")
+  }
+
+  def waitForPartialPageTitle(expectedTitle: String): Unit =
+    try
+      fluentWait.until { (d: WebDriver) =>
+        val actualTitle = safe(d.getTitle)
+        val actualUrl   = safe(d.getCurrentUrl)
+
+        if (isFallbackErrorPage(actualTitle, actualUrl)) {
+          throw new IllegalStateException(
+            s"Reached fallback error page while waiting for partial title. Expected ending: $expectedTitle, Actual: $actualTitle, Url: $actualUrl"
+          )
+        }
+
+        actualTitle.endsWith(expectedTitle)
+      }
+    catch {
+      case e: org.openqa.selenium.TimeoutException =>
+        val actualTitle = safe(driver.getTitle)
+        val actualUrl   = safe(driver.getCurrentUrl)
+
+        throw new AssertionError(
+          s"Timed out waiting for page title to end with. Expected ending: $expectedTitle, Actual: $actualTitle, Url: $actualUrl",
+          e
+        )
+    }
 
   def waitForPageTitle(expectedTitle: String): Unit =
     try

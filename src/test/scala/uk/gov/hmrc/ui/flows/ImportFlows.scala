@@ -246,20 +246,14 @@ trait ImportFlows extends FlowLogging {
 
   def summaryFlowNo(): Unit = {
     logStep("I select No on the Purchase Import Summary")
-    PurchaseImportSummary.verifyDynamicPageTitle(
-      PurchaseImportSummary.titlePart1,
-      PurchaseImportSummary.titlePart2
-    )
+    PurchaseImportSummary.verifyPartialPageTitle(PurchaseImportSummary.partialPageTitle)
     PurchaseImportSummary.continueAsNo()
     MakeEuvatClaim.verifyPageTitle(MakeEuvatClaim.pageTitle)
   }
 
   def changeImportSummaryFlow(itemText: String): Unit = {
     logStep("I change an Import from the summary page")
-    PurchaseImportSummary.verifyDynamicPageTitle(
-      PurchaseImportSummary.titlePart1,
-      PurchaseImportSummary.titlePart2
-    )
+    PurchaseImportSummary.verifyPartialPageTitle(PurchaseImportSummary.partialPageTitle)
     PurchaseImportSummary.clickActionLink(itemText, "Change")
     ChangeYourImportDetails.verifyPageTitle(ChangeYourImportDetails.pageTitle)
   }

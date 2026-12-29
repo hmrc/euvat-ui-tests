@@ -239,10 +239,7 @@ trait PurchaseFlows extends FlowLogging {
   def savePurchase(): Unit = {
     logStep("I save Purchase details")
     CheckYourPurchaseDetails.saveAndContinue()
-    PurchaseImportSummary.verifyDynamicPageTitle(
-      PurchaseImportSummary.titlePart1,
-      PurchaseImportSummary.titlePart2
-    )
+    PurchaseImportSummary.verifyPartialPageTitle(PurchaseImportSummary.partialPageTitle)
   }
 
   def changePurchaseJourney(): Unit = {
@@ -501,10 +498,7 @@ trait PurchaseFlows extends FlowLogging {
 
   def deleteClaimFromSummary(itemText: String): Unit = {
     logStep("I delete a Purchase or Import from the Summary page")
-    PurchaseImportSummary.verifyDynamicPageTitle(
-      PurchaseImportSummary.titlePart1,
-      PurchaseImportSummary.titlePart2
-    )
+    PurchaseImportSummary.verifyPartialPageTitle(PurchaseImportSummary.partialPageTitle)
     PurchaseImportSummary.clickActionLink(itemText, "Remove")
     RemoveItem.verifyPageTitle(RemoveItem.pageTitle)
     RemoveItem.continueAsYes()
