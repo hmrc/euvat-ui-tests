@@ -31,12 +31,6 @@ object RefundPeriod extends BasePage {
   val txtEndMonth: By   = By.id("end.month")
   val txtEndYear: By    = By.id("end.year")
 
-  private def currentYear: Int          = LocalDate.now().getYear
-  private def currentYearString: String = currentYear.toString
-  private def lastYearString: String    = (currentYear - 1).toString
-  private def twoYearsAgoString: String = (currentYear - 2).toString
-  private def nextYearString: String    = (currentYear + 1).toString
-
   def submitRefundPeriod(startMonth: String, startYear: String, endMonth: String, endYear: String): Unit = {
     input(txtStartMonth, startMonth)
     input(txtStartYear, startYear)
@@ -70,12 +64,4 @@ object RefundPeriod extends BasePage {
   def isOnOrBefore30September(today: LocalDate = LocalDate.now()): Boolean =
     !today.isAfter(LocalDate.of(today.getYear, 9, 30))
 
-  def checkRefundStartDateMessageUsingTwoYearsAgo(startMonth: String): String =
-    s"You’ve told us the refund period start date is $startMonth/$twoYearsAgoString. The refund period start date cannot be before 01/$lastYearString."
-
-  def checkRefundStartDateMessageUsingTwoYearsAgoAndCurrentYear(startMonth: String): String =
-    s"You’ve told us the refund period start date is $startMonth/$twoYearsAgoString. The refund period start date cannot be before 01/$currentYearString."
-
-  def checkRefundEndDateMessageUsingNextYear(endMonth: String): String =
-    s"You’ve told us the refund period end date is $endMonth/$nextYearString. The refund period end date must be in the past."
 }

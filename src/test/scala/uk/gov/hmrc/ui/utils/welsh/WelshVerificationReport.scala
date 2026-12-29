@@ -14,15 +14,33 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.ui.pages.claim
+package uk.gov.hmrc.ui.utils.welsh
 
-import uk.gov.hmrc.ui.pages.BasePage
+import scala.collection.mutable.ListBuffer
 
-object CheckRefundPeriod extends BasePage {
+final case class WelshVerificationResult(
+  sheetName: String,
+  key: String,
+  expected: String,
+  actual: String,
+  status: String,
+  notes: String,
+  screenshotPath: String = ""
+)
 
-  override def pageUrl: String = "warning/refund-period-too-short"
+object WelshVerificationReport {
 
-  override def pageTitle: String =
-    "Are you sure the refund period is correct? - EU VAT - GOV.UK"
+  private val results = ListBuffer.empty[WelshVerificationResult]
 
+  def add(result: WelshVerificationResult): Unit =
+    results += result
+
+  def all: List[WelshVerificationResult] =
+    results.toList
+
+  def clear(): Unit =
+    results.clear()
+
+  def hasFailures: Boolean =
+    results.exists(_.status != "PASS")
 }

@@ -17,7 +17,7 @@
 package uk.gov.hmrc.ui.flows
 
 import uk.gov.hmrc.ui.pages.BasePage
-import uk.gov.hmrc.ui.utils.WelshPageVerifier
+import uk.gov.hmrc.ui.utils.welsh.WelshPageVerifier
 
 sealed trait AccountHolderTypeData {
   def value: String

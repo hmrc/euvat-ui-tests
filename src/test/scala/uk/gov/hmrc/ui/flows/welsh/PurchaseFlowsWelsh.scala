@@ -14,12 +14,14 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.ui.flows
+package uk.gov.hmrc.ui.flows.welsh
 
+import uk.gov.hmrc.ui.flows.WelshVerificationConfig
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.MakeEuvatClaim
 import uk.gov.hmrc.ui.pages.purchase.*
-import uk.gov.hmrc.ui.utils.{FlowLogging, WelshPageVerifier}
+import uk.gov.hmrc.ui.utils.FlowLogging
+import uk.gov.hmrc.ui.utils.welsh.WelshPageVerifier
 
 trait PurchaseFlowsWelsh extends FlowLogging {
 
@@ -476,7 +478,7 @@ trait PurchaseFlowsWelsh extends FlowLogging {
 
   def deleteClaimFromSummaryWelsh(itemText: String): Unit = {
     logStep("I delete a Purchase or Import from the Summary page")
-//    PurchaseImportSummary.verifyPageTitle(PurchaseImportSummary.pageTitle("2")) //Cannot run this with the database
+    PurchaseImportSummary.verifyPartialPageTitle(PurchaseImportSummary.partialPageTitle)
     PurchaseImportSummary.clickActionLink(itemText, "Remove")
     RemoveItem.verifyPageTitle(RemoveItem.pageTitle)
     RemoveItem.continueAsYes()
