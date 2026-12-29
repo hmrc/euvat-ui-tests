@@ -25,4 +25,7 @@ object CheckRefundEndDate extends BasePage {
   override def pageTitle: String =
     "Are you sure the refund period end date is correct? - EU VAT - GOV.UK"
 
+  def checkRefundEndDateMessageUsingNextYear(endMonth: String): String =
+    s"You’ve told us the refund period end date is $endMonth/$nextYearString. The refund period end date must be in the past."
+
 }

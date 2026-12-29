@@ -26,7 +26,7 @@ import uk.gov.hmrc.selenium.component.PageObject
 import uk.gov.hmrc.selenium.webdriver.Driver
 import uk.gov.hmrc.ui.utils.Retry
 
-import java.time.Duration
+import java.time.{Duration, LocalDate}
 import java.util.function.Function
 import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
@@ -53,6 +53,8 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
 
   def pageTitle(args: String*): String = throw new NotImplementedError("Dynamic pageTitle not implemented")
 
+  def partialPageTitle: String = throw new NotImplementedError("Static partialPageTitle not implemented")
+
   /** Wait for visibility of an element */
   def waitForVisibilityOfElement(selector: By): WebElement =
     w.until(ExpectedConditions.visibilityOfElementLocated(selector))
@@ -62,16 +64,6 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
     val element = waitForVisibilityOfElement(selector)
     element.clear()
     element.sendKeys(value)
-  }
-
-  /** Method to input values into month and year fields */
-  def inputMonthAndYear(monthSelector: By, yearSelector: By, monthValue: String, yearValue: String): Unit = {
-    val monthElement = waitForVisibilityOfElement(monthSelector)
-    monthElement.clear()
-    monthElement.sendKeys(monthValue)
-    val yearElement  = waitForVisibilityOfElement(yearSelector)
-    yearElement.clear()
-    yearElement.sendKeys(yearValue)
   }
 
   /** Generic click method */
@@ -248,6 +240,43 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
     logger.info(s"Actual page title is: $getPageTitle")
   }
 
+  def verifyPartialPageTitle(expectedTitle: String): Unit = {
+    waitForPartialPageTitle(expectedTitle)
+
+    val actualTitle = getPageTitle
+    assert(
+      actualTitle.endsWith(expectedTitle),
+      s"Page title mismatch! Expected to end with: $expectedTitle, Actual: $actualTitle, Url: $getCurrentUrlInBrowser"
+    )
+
+    logger.info(s"Actual page title is: $actualTitle")
+  }
+
+  def waitForPartialPageTitle(expectedTitle: String): Unit =
+    try
+      fluentWait.until { (d: WebDriver) =>
+        val actualTitle = safe(d.getTitle)
+        val actualUrl   = safe(d.getCurrentUrl)
+
+        if (isFallbackErrorPage(actualTitle, actualUrl)) {
+          throw new IllegalStateException(
+            s"Reached fallback error page while waiting for partial title. Expected ending: $expectedTitle, Actual: $actualTitle, Url: $actualUrl"
+          )
+        }
+
+        actualTitle.endsWith(expectedTitle)
+      }
+    catch {
+      case e: org.openqa.selenium.TimeoutException =>
+        val actualTitle = safe(driver.getTitle)
+        val actualUrl   = safe(driver.getCurrentUrl)
+
+        throw new AssertionError(
+          s"Timed out waiting for page title to end with. Expected ending: $expectedTitle, Actual: $actualTitle, Url: $actualUrl",
+          e
+        )
+    }
+
   def waitForPageTitle(expectedTitle: String): Unit =
     try
       fluentWait.until { (d: WebDriver) =>
@@ -410,5 +439,15 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
     clickLinkByXpath(xpath)
     this
   }
+
+  def twoYearsAgoString: String = (currentYear - 2).toString
+
+  def currentYear: Int = LocalDate.now().getYear
+
+  def currentYearString: String = currentYear.toString
+
+  def lastYearString: String = (currentYear - 1).toString
+
+  def nextYearString: String = (currentYear + 1).toString
 
 }

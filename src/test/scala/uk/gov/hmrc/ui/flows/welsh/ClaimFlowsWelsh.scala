@@ -14,11 +14,13 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.ui.flows
+package uk.gov.hmrc.ui.flows.welsh
 
+import uk.gov.hmrc.ui.flows.{BusinessActivityData, ClaimData, WelshVerificationConfig}
 import uk.gov.hmrc.ui.pages.*
 import uk.gov.hmrc.ui.pages.claim.*
-import uk.gov.hmrc.ui.utils.{FlowLogging, WelshPageVerifier}
+import uk.gov.hmrc.ui.utils.FlowLogging
+import uk.gov.hmrc.ui.utils.welsh.WelshPageVerifier
 
 trait ClaimFlowsWelsh extends FlowLogging {
 

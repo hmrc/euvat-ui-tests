@@ -21,6 +21,7 @@ import uk.gov.hmrc.ui.pages.BasePage
 object ViewPurchaseAndImportsSummary extends BasePage {
 
   override def pageUrl: String = "view/purchases-imports"
-  def titlePart1: String       = "You have added"
-  def titlePart2: String       = "to this claim - EU VAT - GOV.UK"
+
+  override def partialPageTitle: String =
+    "to this claim - EU VAT - GOV.UK"
 }

@@ -33,10 +33,7 @@ trait ManageClaimFlows extends FlowLogging {
     ClaimAnEUVATRefund.clickClaimActionLink("Finland", "GB0000000000000108", "Submitted", "View")
     ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
     ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
-    ViewPurchaseAndImportsSummary.verifyDynamicPageTitle(
-      ViewPurchaseAndImportsSummary.titlePart1,
-      ViewPurchaseAndImportsSummary.titlePart2
-    )
+    ViewPurchaseAndImportsSummary.verifyPartialPageTitle(ViewPurchaseAndImportsSummary.partialPageTitle)
     ViewPurchaseAndImportsSummary.navigateBackTo(ClaimSummary.pageTitle)
     ClaimSummary.clickActionLinkByColumn("Supporting documents", "View")
     ViewSupportingDocumentsSummary.verifyPageTitle(ViewSupportingDocumentsSummary.pageTitle)

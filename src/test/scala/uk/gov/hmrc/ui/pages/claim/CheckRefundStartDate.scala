@@ -25,4 +25,10 @@ object CheckRefundStartDate extends BasePage {
   override def pageTitle: String =
     "Are you sure the refund period start date is correct? - EU VAT - GOV.UK"
 
+  def checkRefundStartDateMessageUsingTwoYearsAgo(startMonth: String): String =
+    s"You’ve told us the refund period start date is $startMonth/$twoYearsAgoString. The refund period start date cannot be before 01/$lastYearString."
+
+  def checkRefundStartDateMessageUsingTwoYearsAgoAndCurrentYear(startMonth: String): String =
+    s"You’ve told us the refund period start date is $startMonth/$twoYearsAgoString. The refund period start date cannot be before 01/$currentYearString."
+
 }
