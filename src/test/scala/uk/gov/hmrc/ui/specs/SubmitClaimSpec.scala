@@ -51,7 +51,7 @@ class SubmitClaimSpec
 
   Feature("Submit a new EUVAT claim - Submit a refund application") {
 
-    Scenario("01 - Submit a refund application", Local, WIP) {
+    Scenario("01 - Submit a refund application", Local) {
       val sharedId = loginAndInjectClaimDetails("999900001")
       goToCheckYourClaimDetails()
       saveClaimDetails()
