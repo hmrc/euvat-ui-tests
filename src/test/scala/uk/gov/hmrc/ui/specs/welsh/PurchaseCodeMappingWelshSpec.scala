@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.ui.specs
+package uk.gov.hmrc.ui.specs.welsh
 
 import org.apache.poi.ss.usermodel.{CellStyle, FillPatternType, IndexedColors}
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
@@ -24,15 +24,17 @@ import org.scalatest.verbs.ShouldVerb
 import org.scalatest.{BeforeAndAfterAll, BeforeAndAfterEach, GivenWhenThen}
 import uk.gov.hmrc.selenium.webdriver.{Browser, Driver, ScreenshotOnFailure}
 import uk.gov.hmrc.ui.pages.claim.*
-import uk.gov.hmrc.ui.pages.imports.ImportType
+import uk.gov.hmrc.ui.pages.purchase.*
 import uk.gov.hmrc.ui.pages.{AuthorityWizard, ClaimAnEUVATRefund}
+import uk.gov.hmrc.ui.specs.BaseSpec
 import uk.gov.hmrc.ui.utils.*
+import uk.gov.hmrc.ui.utils.welsh.{CountryCodeMappingWelshReader, LanguageToggleHelper, WelshCodeMappingFlowRouter, WelshMappingRow}
 
 import java.io.{File, FileOutputStream}
 import scala.collection.mutable.ListBuffer
 import scala.jdk.CollectionConverters.*
 
-final case class WelshImportMappingFailure(
+final case class WelshPurchaseMappingFailure(
   countryCode: String,
   countryName: String,
   code: String,
@@ -44,7 +46,7 @@ final case class WelshImportMappingFailure(
   message: String
 )
 
-class ImportCodeMappingWelshSpec
+class PurchaseCodeMappingWelshSpec
     extends AnyFeatureSpec
     with BaseSpec
     with GivenWhenThen
@@ -69,7 +71,7 @@ class ImportCodeMappingWelshSpec
 
   private val NoneLabel = "None"
   private val rows      = CountryCodeMappingWelshReader.loadFromResource()
-  private val failures  = ListBuffer.empty[WelshImportMappingFailure]
+  private val failures  = ListBuffer.empty[WelshPurchaseMappingFailure]
 
   private def radioLabelsOnPage(): Seq[String] =
     Driver.instance
@@ -83,7 +85,7 @@ class ImportCodeMappingWelshSpec
     val dir = new File("target")
     if (!dir.exists()) dir.mkdirs()
 
-    val file     = new File(dir, "import-code-mapping-welsh-failures.xlsx")
+    val file     = new File(dir, "purchase-code-mapping-welsh-failures.xlsx")
     val workbook = new XSSFWorkbook()
     try {
       val sheet = workbook.createSheet("Failures")
@@ -165,7 +167,7 @@ class ImportCodeMappingWelshSpec
       .filter(_.nonEmpty)
       .distinct
 
-  private def navigateToImportType(countryName: String): Unit = {
+  private def navigateToPurchaseType(countryName: String): Unit = {
     AuthorityWizard.login("Organisation", "999900001")
     ClaimAnEUVATRefund.verifyPageTitle(ClaimAnEUVATRefund.pageTitle)
     ClaimAnEUVATRefund.start()
@@ -200,26 +202,26 @@ class ImportCodeMappingWelshSpec
         )
     }
 
-    val importTypeUrl =
-      s"http://localhost:18501/file-eu-vat/${WelshCodeMappingFlowRouter.entryPageSlug(WelshCodeMappingFlowRouter.ImportFlow)}"
+    val purchaseTypeUrl =
+      s"http://localhost:18501/file-eu-vat/${WelshCodeMappingFlowRouter.entryPageSlug(WelshCodeMappingFlowRouter.PurchaseFlow)}"
 
-    println(s"[DEBUG] Before navigateToPage(import/category) | target='$importTypeUrl'")
-    ImportType.navigateToPage(importTypeUrl)
+    println(s"[DEBUG] Before navigateToPage(purchase/category) | target='$purchaseTypeUrl'")
+    PurchaseType.navigateToPage(purchaseTypeUrl)
     println(
-      s"[DEBUG] After navigateToPage(import/category) | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+      s"[DEBUG] After navigateToPage(purchase/category) | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
     )
 
-    println("[DEBUG] Before ImportType.waitForPage()")
-    ImportType.waitForPage()
+    println("[DEBUG] Before PurchaseType.waitForPage()")
+    PurchaseType.waitForPage()
     println(
-      s"[DEBUG] After ImportType.waitForPage() | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+      s"[DEBUG] After PurchaseType.waitForPage() | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
     )
 
     println(
-      s"[DEBUG] Before ImportType.verifyPageTitle(pageTitleWelsh='${ImportType.pageTitleWelsh}') | actual='${Driver.instance.getTitle}'"
+      s"[DEBUG] Before PurchaseType.verifyPageTitle(pageTitleWelsh='${PurchaseType.pageTitleWelsh}') | actual='${Driver.instance.getTitle}'"
     )
-    ImportType.verifyPageTitle(ImportType.pageTitleWelsh)
-    println("[DEBUG] After ImportType.verifyPageTitle(pageTitleWelsh)")
+    PurchaseType.verifyPageTitle(PurchaseType.pageTitleWelsh)
+    println("[DEBUG] After PurchaseType.verifyPageTitle(pageTitleWelsh)")
   }
 
   private def possibleRoutingHint(actualLabels: Seq[String]): String =
@@ -236,7 +238,7 @@ class ImportCodeMappingWelshSpec
     actualLabels: Seq[String],
     message: String
   ): Unit =
-    failures += WelshImportMappingFailure(
+    failures += WelshPurchaseMappingFailure(
       countryCode,
       countryName,
       code,
@@ -248,31 +250,31 @@ class ImportCodeMappingWelshSpec
       message + possibleRoutingHint(actualLabels)
     )
 
-  Feature("Import mapping labels from ImportCountryCodeMappingWelsh.xlsx") {
+  Feature("Purchase mapping labels from CountryCodeMappingWelsh.xlsx") {
 
     rows.map(r => (r.countryCode, r.country)).distinct.foreach { case (countryCode, countryName) =>
       Seq("1", "3", "7", "9", "10").foreach { code =>
         val subLabels = expectedSubCodeLabels(countryCode, code)
 
         if (subLabels.nonEmpty) {
-          Scenario(s"Validate import sub code labels for country=$countryCode code=$code") {
-            navigateToImportType(countryName)
+          Scenario(s"Validate purchase sub code labels for country=$countryCode code=$code") {
+            navigateToPurchaseType(countryName)
 
             val topLevelLabel = WelshCodeMappingFlowRouter.topLevelCategoryLabelFor(code)
             println(
-              s"[DEBUG] Before ImportType.selectImportType | code='$code' | label='$topLevelLabel' | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+              s"[DEBUG] Before PurchaseType.selectPurchaseType | code='$code' | label='$topLevelLabel' | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
             )
             println(
-              s"[DEBUG] ImportType available labels before select = ${radioLabelsOnPage().mkString("[", ", ", "]")}"
+              s"[DEBUG] PurchaseType available labels before select = ${radioLabelsOnPage().mkString("[", ", ", "]")}"
             )
 
-            ImportType.selectImportType(topLevelLabel)
+            PurchaseType.selectPurchaseType(topLevelLabel)
 
             println(
-              s"[DEBUG] After ImportType.selectImportType | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+              s"[DEBUG] After PurchaseType.selectPurchaseType | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
             )
 
-            val page = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.ImportFlow)
+            val page = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.PurchaseFlow)
 
             try {
               page.waitForPage()
@@ -313,24 +315,24 @@ class ImportCodeMappingWelshSpec
         val expectedLabels = expectedSubCategoryLabels(countryCode, code, subCode)
 
         if (expectedLabels.nonEmpty) {
-          Scenario(s"Validate import sub category labels for country=$countryCode code=$code subCode=$subCode") {
-            navigateToImportType(countryName)
+          Scenario(s"Validate purchase sub category labels for country=$countryCode code=$code subCode=$subCode") {
+            navigateToPurchaseType(countryName)
 
             val topLevelLabel = WelshCodeMappingFlowRouter.topLevelCategoryLabelFor(code)
             println(
-              s"[DEBUG] Before ImportType.selectImportType | code='$code' | label='$topLevelLabel' | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+              s"[DEBUG] Before PurchaseType.selectPurchaseType | code='$code' | label='$topLevelLabel' | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
             )
             println(
-              s"[DEBUG] ImportType available labels before select = ${radioLabelsOnPage().mkString("[", ", ", "]")}"
+              s"[DEBUG] PurchaseType available labels before select = ${radioLabelsOnPage().mkString("[", ", ", "]")}"
             )
 
-            ImportType.selectImportType(topLevelLabel)
+            PurchaseType.selectPurchaseType(topLevelLabel)
 
             println(
-              s"[DEBUG] After ImportType.selectImportType | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
+              s"[DEBUG] After PurchaseType.selectPurchaseType | title='${Driver.instance.getTitle}' | url='${Driver.instance.getCurrentUrl}'"
             )
 
-            val topPage      = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.ImportFlow)
+            val topPage      = WelshCodeMappingFlowRouter.topLevelPageFor(code, WelshCodeMappingFlowRouter.PurchaseFlow)
             val subCodeLabel = groupedRows.head.subCodeLabel.get
 
             println(
@@ -346,7 +348,7 @@ class ImportCodeMappingWelshSpec
             )
 
             val subPage =
-              WelshCodeMappingFlowRouter.subCategoryPageFor(code, subCode, WelshCodeMappingFlowRouter.ImportFlow)
+              WelshCodeMappingFlowRouter.subCategoryPageFor(code, subCode, WelshCodeMappingFlowRouter.PurchaseFlow)
 
             try {
               subPage.waitForPage()

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.ui.utils
+package uk.gov.hmrc.ui.utils.welsh
 
 import uk.gov.hmrc.ui.pages.GenericRadioPage
 

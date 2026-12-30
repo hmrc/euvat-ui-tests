@@ -65,9 +65,9 @@ class CreateE2ERefundSpec
       addStandardInvoiceFlow()
       addPurchaseCurrencyFlow()
       addPurchaseAmountFlow()
-
-      changePurchaseJourney()
       savePurchase()
+      changePurchaseSummaryFlow("Purchase (Food, drink and restaurant services)")
+      changePurchaseAfterSave()
       summaryFlowYes()
 
       addImportFlow()
@@ -75,9 +75,9 @@ class CreateE2ERefundSpec
       addSADFlow(sadRefData)
       addImportCurrencyFlow()
       addImportAmountFlow()
-
-      changeImportJourney()
       saveImport()
+      changeImportSummaryFlow("Import (Food, drink and restaurant services)")
+      changeImportAfterSave()
       summaryFlowNo()
 
       startBankDetailsFlow()
@@ -105,7 +105,6 @@ class CreateE2ERefundSpec
       addOtherPurchaseFlow()
       addSimplifiedInvoiceFlow()
       addPurchaseAmountFlow()
-
       changeTaxIdDetails()
       savePurchase()
       summaryFlowYes()

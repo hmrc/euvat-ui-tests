@@ -59,7 +59,7 @@ object AuthorityWizard extends BasePage {
         driver.findElement(enrolmentValue).sendKeys(vatRegNo)
 
       case "Agent" =>
-        driver.findElement(authorityId).sendKeys(generatedCredId)
+        driver.findElement(authorityId).sendKeys("agent-cred-id-999955001")
         driver.findElement(affinityGroup).sendKeys(userType)
         driver.findElement(enrolmentKey).sendKeys("HMCE-VAT-AGNT")
         driver.findElement(enrolmentId).sendKeys("AgentRefNo")

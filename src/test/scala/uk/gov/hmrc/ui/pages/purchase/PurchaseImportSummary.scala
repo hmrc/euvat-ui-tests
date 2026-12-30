@@ -22,8 +22,8 @@ object PurchaseImportSummary extends BasePage {
 
   override def pageUrl: String = "purchases-imports/summary"
 
-  def titlePart1: String = "You have added"
-  def titlePart2: String = "to this claim - EU VAT - GOV.UK"
+  override def partialPageTitle: String =
+    "to this claim - EU VAT - GOV.UK"
 
   def continueAsYes(): Unit = {
     radioButton(Locators.rdoYes)
