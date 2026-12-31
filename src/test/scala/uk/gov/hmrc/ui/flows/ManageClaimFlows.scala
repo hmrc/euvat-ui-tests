@@ -45,6 +45,8 @@ trait ManageClaimFlows extends FlowLogging {
   def amendSubmittedClaim(): Unit = {
     logStep("I amend a Submitted claim for Finland")
     ClaimAnEUVATRefund.clickClaimActionLink("Finland", "GB0000000000000108", "Submitted", "Amend")
+    AmendSubmittedClaim.verifyPageTitle(AmendSubmittedClaim.pageTitle)
+    AmendSubmittedClaim.continue()
   }
 
   def viewInProgressClaim(): Unit = {

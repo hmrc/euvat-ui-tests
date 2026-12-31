@@ -50,7 +50,7 @@ class ManageClaimSpec
 
   Feature("Manage an EUVAT claim") {
 
-    Scenario("01 - View a summary of a submitted claim", Jenkins, Local) {
+    Scenario("01 - View a summary of a submitted claim", Jenkins, Local, WIP) {
       loginAndManageClaim("999900001")
       viewSubmittedClaim()
 
