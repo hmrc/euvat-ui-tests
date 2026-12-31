@@ -92,7 +92,7 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
 
   def navigateBackTo(expectedTitle: String): Unit = {
     driver.navigate().back()
-    waitForPageTitle(expectedTitle)
+    waitForPartialPageTitle(expectedTitle)
   }
 
   def navigateToPage(url: String): Unit = {
@@ -434,6 +434,17 @@ trait BasePage extends PageObject with Eventually with Matchers with LazyLogging
          |[.//h2[normalize-space(.)="$itemText"]]
          |//div[contains(@class,'summary-card__actions')]
          |//a[text()[normalize-space(.)="$action"]]""".stripMargin
+        .replace("\n", "")
+
+    clickLinkByXpath(xpath)
+    this
+  }
+
+  def clickActionLink(itemText: String, action: String): this.type = {
+    val xpath =
+      s"""//div[contains(@class,'govuk-summary-list__row')][
+         |  .//dt[contains(@class,'govuk-summary-list__key')][normalize-space(.)="$itemText"]
+         |]//a[starts-with(normalize-space(.), "$action")]""".stripMargin
         .replace("\n", "")
 
     clickLinkByXpath(xpath)

@@ -34,9 +34,12 @@ trait ManageClaimFlows extends FlowLogging {
     ClaimSummary.verifyPageTitle(ClaimSummary.pageTitle)
     ClaimSummary.clickActionLinkByColumn("Purchases and imports", "View")
     ViewPurchaseAndImportsSummary.verifyPartialPageTitle(ViewPurchaseAndImportsSummary.partialPageTitle)
+    ViewPurchaseAndImportsSummary.clickActionLink("Import (Food, drink and restaurant services)", "View")
+    ViewImportDetails.verifyPageTitle(ViewImportDetails.pageTitle)
+    ViewImportDetails.navigateBackTo(ViewPurchaseAndImportsSummary.partialPageTitle)
     ViewPurchaseAndImportsSummary.navigateBackTo(ClaimSummary.pageTitle)
     ClaimSummary.clickActionLinkByColumn("Supporting documents", "View")
-    ViewSupportingDocumentsSummary.verifyPageTitle(ViewSupportingDocumentsSummary.pageTitle)
+    ViewSupportingDocuments.verifyPageTitle(ViewSupportingDocuments.pageTitle)
   }
 
   def amendSubmittedClaim(): Unit = {
