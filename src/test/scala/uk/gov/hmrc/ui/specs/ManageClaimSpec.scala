@@ -57,7 +57,7 @@ class ManageClaimSpec
       clickSignOut(Driver.instance)
     }
 
-    Scenario("0 - Amend a submitted claim", Jenkins, Local, WIP) {
+    Scenario("02 - Amend a submitted claim", Jenkins, Local) {
       loginAndManageClaim("999900001")
       amendSubmittedClaim()
 
