@@ -20,7 +20,7 @@ import uk.gov.hmrc.ui.pages.BasePage
 
 object AmendSubmittedClaim extends BasePage {
 
-  override def pageUrl: String = "amend/submitted-claim"
+  override def pageUrl: String = "amend/submitted-claim/108"
 
   override def pageTitle: String = "Amend a submitted claim - EU VAT - GOV.UK"
 
